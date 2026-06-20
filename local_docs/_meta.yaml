@@ -1,0 +1,7 @@
+ad: fihrist
+olusturuldu: 2026-06-16
+durum: aktif
+auth: no
+stack: nestjs-drizzle-neon / tanstack-tailwind / flutter
+mimari: clean-architecture
+task_takip: local_docs

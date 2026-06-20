@@ -1,0 +1,81 @@
+{
+  "schema": "divan-progress/1",
+  "updated": "2026-06-20",
+  "title": "fihrist — Yol Haritası",
+  "pct": 10,
+  "current": { "phase": "FAZ 0 — Plan & Scaffold", "item": "Monorepo iskeleti (pnpm workspace)" },
+  "phases": [
+    {
+      "no": 0,
+      "title": "FAZ 0 — Plan & Scaffold",
+      "pct": 50,
+      "status": "active",
+      "items": [
+        { "t": "Tasarım Claude Design'dan içe aktarıldı (design/fihrist.dc.html)", "done": true, "pct": 100 },
+        { "t": "PLAN.md yazıldı (resume çapalı teknik plan)", "done": true, "pct": 100 },
+        { "t": "Monorepo iskeleti: kök package.json (pnpm workspace) + apps/ packages/", "done": false, "pct": 0, "current": true },
+        { "t": "Ortak araçlar: TypeScript config, lint/format (Biome/ESLint+Prettier)", "done": false, "pct": 0 }
+      ]
+    },
+    {
+      "no": 1,
+      "title": "FAZ 1 — Contracts & Domain",
+      "pct": 0,
+      "status": "todo",
+      "items": [
+        { "t": "packages/contracts: OpenAPI spec (endpoint'ler + şemalar)", "done": false, "pct": 0 },
+        { "t": "Domain entity'leri (Contact/Phone/Group) + TR sıralama/doğrulama", "done": false, "pct": 0 },
+        { "t": "Client üretim pipeline'ı (orval / openapi-gen) komutları", "done": false, "pct": 0 }
+      ]
+    },
+    {
+      "no": 2,
+      "title": "FAZ 2 — apps/web (TanStack + Tailwind)",
+      "pct": 0,
+      "status": "todo",
+      "items": [
+        { "t": "Scaffold + Tailwind + 3 font (Playfair/EB Garamond/Caveat)", "done": false, "pct": 0 },
+        { "t": "Tema sistemi: CSS değişkenleri + gündüz/gece + kapak enum'u", "done": false, "pct": 0 },
+        { "t": "Düzen: desk/book/pages + responsive 820px", "done": false, "pct": 0 },
+        { "t": "Domain/application/infra (LocalRepository + seed, ApiRepository flag kapalı)", "done": false, "pct": 0 },
+        { "t": "Letter/Search/Groups modları + thumb index", "done": false, "pct": 0 },
+        { "t": "5 overlay + davranışlar + animasyonlar", "done": false, "pct": 0 },
+        { "t": "Kabul kriterleri (web) ✅", "done": false, "pct": 0 }
+      ]
+    },
+    {
+      "no": 3,
+      "title": "FAZ 3 — apps/api (NestJS + Drizzle + Neon)",
+      "pct": 0,
+      "status": "todo",
+      "items": [
+        { "t": "Scaffold + Drizzle şema + Neon bağlantısı", "done": false, "pct": 0 },
+        { "t": "Contracts'ı uygulayan controller/service'ler (Clean Arch)", "done": false, "pct": 0 },
+        { "t": "Çalışır + seed; web ApiRepository ile uçtan-uca test", "done": false, "pct": 0 }
+      ]
+    },
+    {
+      "no": 4,
+      "title": "FAZ 4 — apps/mobile (Flutter)",
+      "pct": 0,
+      "status": "todo",
+      "items": [
+        { "t": "Ön-koşul: gh repo create + install.sh + registry repo/harnessSha", "done": false, "pct": 0 },
+        { "t": "Scaffold + Clean Arch + local DB repo (v1)", "done": false, "pct": 0 },
+        { "t": "Tasarımın Flutter portu (tema/responsive/TR sıralama/modlar/overlay)", "done": false, "pct": 0 },
+        { "t": "Kabul kriterleri (mobil) ✅", "done": false, "pct": 0 }
+      ]
+    },
+    {
+      "no": 5,
+      "title": "FAZ 5 — Entegrasyon & Cila",
+      "pct": 0,
+      "status": "todo",
+      "items": [
+        { "t": "REPO_MODE swap (local↔api) tüm yüzeylerde test", "done": false, "pct": 0 },
+        { "t": "Erişilebilirlik (dokunma ≥44px, kontrast AA) + boş/yükleniyor/hata", "done": false, "pct": 0 },
+        { "t": "README güncelle, sürüm etiketle", "done": false, "pct": 0 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;background:#15100a;}
+    body{-webkit-font-smoothing:antialiased;}
+    input,textarea,select,button{font-family:inherit;}
+    .fih-scroll::-webkit-scrollbar{width:0;height:0;}
+    .fih-scroll{scrollbar-width:none;}
+    @keyframes fih-pop{0%{opacity:0;transform:translateY(14px) rotate(-1.2deg) scale(.95);}100%{opacity:1;transform:translateY(0) rotate(-1.2deg) scale(1);}}
+    @keyframes fih-slip{0%{opacity:0;transform:translate(-50%,16px);}100%{opacity:1;transform:translate(-50%,0);}}
+    @keyframes fih-fade{0%{opacity:0;}100%{opacity:1;}}
+    ::placeholder{color:var(--inkSoft);opacity:.6;}
+  </style>
+</helmet>
+<div ref="{{ setDeskRef }}" style="{{ desk }}">
+
+  <div style="{{ book }}">
+    <!-- gilded fore-edge -->
+    <div style="position:absolute;top:14px;bottom:14px;right:-4px;width:7px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--gold2),var(--gold1) 40%,var(--gold2));opacity:.85;z-index:1;"></div>
+    <!-- bookmark ribbon -->
+    <div style="position:absolute;top:-2px;right:62px;width:13px;height:118px;background:linear-gradient(180deg,var(--ribbon),var(--ribbonD));clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);z-index:6;box-shadow:0 6px 10px rgba(0,0,0,.28);pointer-events:none;"></div>
+
+    <div style="{{ pagesWrap }}">
+
+      <!-- ================= LEFT PAGE (wide) ================= -->
+      <sc-if value="{{ isWide }}" hint-placeholder-val="{{ true }}">
+        <div style="{{ leftPage }}">
+          <button onClick="{{ toggleTheme }}" aria-label="Gündüz/Gece" style="position:absolute;top:24px;right:24px;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--inkSoft);font-size:16px;cursor:pointer;line-height:1;">{{ lampIcon }}</button>
+
+          <div style="font-family:'Playfair Display',serif;font-weight:800;font-size:42px;line-height:.9;color:var(--gold);text-shadow:0 1px 0 rgba(255,255,255,.25),0 2px 3px rgba(0,0,0,.18);letter-spacing:.5px;">fihrist</div>
+          <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:var(--inkSoft);margin-top:4px;letter-spacing:.3px;">— telefon rehberi —</div>
+
+          <!-- search line -->
+          <div style="margin-top:24px;">
+            <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:2px;color:var(--inkSoft);text-transform:uppercase;margin-bottom:3px;">Ara</div>
+            <div style="display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:6px;">
+              <span style="width:14px;height:14px;border:2px solid var(--inkSoft);border-radius:50%;flex-shrink:0;position:relative;"><span style="position:absolute;width:7px;height:2px;background:var(--inkSoft);right:-6px;bottom:-1px;transform:rotate(45deg);"></span></span>
+              <input value="{{ query }}" onChange="{{ onSearch }}" placeholder="ad veya telefon…" style="flex:1;min-width:0;border:none;background:transparent;outline:none;font-family:'Caveat',cursive;font-size:22px;color:var(--ink);" />
+              <sc-if value="{{ hasQuery }}"><button onClick="{{ clearSearch }}" style="border:none;background:transparent;color:var(--inkSoft);font-size:18px;cursor:pointer;line-height:1;">×</button></sc-if>
+            </div>
+          </div>
+
+          <!-- group ribbons -->
+          <div style="margin-top:20px;">
+            <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:2px;color:var(--inkSoft);text-transform:uppercase;margin-bottom:9px;">Gruplar</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <sc-for list="{{ groupRibbons }}" as="g" hint-placeholder-count="4">
+                <button onClick="{{ g.onClick }}" style="{{ g.style }}"><span style="{{ g.dotStyle }}"></span><span style="flex:1;text-align:left;">{{ g.name }}</span><span style="font-family:'EB Garamond',serif;font-size:13px;opacity:.7;">{{ g.count }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="flex:1;"></div>
+
+          <!-- big section identity -->
+          <div style="display:flex;align-items:flex-end;gap:13px;">
+            <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:54px;line-height:.78;color:var(--gold);text-shadow:0 1px 0 rgba(255,255,255,.25),0 3px 5px rgba(0,0,0,.2);white-space:nowrap;">{{ bigLabel }}</div>
+            <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:var(--inkSoft);padding-bottom:8px;white-space:nowrap;">{{ bigCount }}</div>
+          </div>
+
+          <!-- actions -->
+          <div style="margin-top:16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+            <button onClick="{{ openAdd }}" style="border:none;background:transparent;cursor:pointer;font-family:'EB Garamond',serif;font-size:17px;color:var(--ink);display:flex;align-items:center;gap:7px;padding:0;white-space:nowrap;"><span style="font-size:18px;">✒</span> Yeni kayıt</button>
+            <button onClick="{{ toggleMode }}" style="border:none;background:transparent;cursor:pointer;font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:var(--gold);padding:0;border-bottom:1px solid var(--gold);">{{ modeLink }}</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ================= RIGHT PAGE ================= -->
+      <div style="{{ rightPage }}">
+
+        <!-- compact header (narrow) -->
+        <sc-if value="{{ isNarrow }}">
+          <div style="flex-shrink:0;padding:16px 40px 10px 22px;border-bottom:1px solid var(--rule);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-family:'Playfair Display',serif;font-weight:800;font-size:24px;color:var(--gold);">fihrist</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button onClick="{{ openAdd }}" style="border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:14px;padding:5px 11px;border-radius:7px;cursor:pointer;">✒ Yeni</button>
+                <button onClick="{{ toggleTheme }}" aria-label="Gündüz/Gece" style="width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--inkSoft);font-size:15px;cursor:pointer;line-height:1;">{{ lampIcon }}</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-top:12px;">
+              <span style="width:13px;height:13px;border:2px solid var(--inkSoft);border-radius:50%;flex-shrink:0;position:relative;"><span style="position:absolute;width:6px;height:2px;background:var(--inkSoft);right:-5px;bottom:-1px;transform:rotate(45deg);"></span></span>
+              <input value="{{ query }}" onChange="{{ onSearch }}" placeholder="Ara: ad veya telefon" style="flex:1;min-width:0;border:none;background:transparent;outline:none;font-family:'Caveat',cursive;font-size:20px;color:var(--ink);" />
+              <sc-if value="{{ hasQuery }}"><button onClick="{{ clearSearch }}" style="border:none;background:transparent;color:var(--inkSoft);font-size:17px;cursor:pointer;">×</button></sc-if>
+            </div>
+            <div class="fih-scroll" style="display:flex;gap:8px;overflow-x:auto;margin-top:11px;">
+              <sc-for list="{{ groupRibbons }}" as="g" hint-placeholder-count="4">
+                <button onClick="{{ g.onClick }}" style="{{ g.chipStyle }}"><span style="{{ g.dotStyle }}"></span>{{ g.name }}</button>
+              </sc-for>
+              <button onClick="{{ toggleMode }}" style="flex-shrink:0;border:1px dashed var(--rule);background:transparent;color:var(--gold);font-family:'EB Garamond',serif;font-style:italic;font-size:14px;padding:6px 12px;border-radius:20px;cursor:pointer;white-space:nowrap;">{{ modeLink }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- page header (big letter / search / groups) -->
+        <div style="flex-shrink:0;padding:18px 56px 6px 28px;display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);">
+          <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:40px;line-height:1;color:var(--gold);text-shadow:0 1px 0 rgba(255,255,255,.2);">{{ pageHeader }}</div>
+          <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:15px;color:var(--inkSoft);white-space:nowrap;">{{ pageSub }}</div>
+        </div>
+
+        <!-- turning content -->
+        <div style="flex:1;position:relative;perspective:1700px;overflow:hidden;">
+          <div style="{{ turnWrap }}">
+            <div ref="{{ setPageRef }}" class="fih-scroll" style="height:100%;overflow-y:auto;position:relative;padding:8px 56px 40px 28px;">
+
+              <!-- LETTER MODE -->
+              <sc-if value="{{ isLetterMode }}" hint-placeholder-val="{{ true }}">
+                <div style="position:absolute;top:0;bottom:0;left:62px;width:1.5px;background:var(--margin);opacity:.55;"></div>
+                <sc-if value="{{ letterEmpty }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:80%;gap:8px;color:var(--inkSoft);">
+                    <div style="font-family:'Playfair Display',serif;font-size:46px;color:var(--rule);">{{ bigLabel }}</div>
+                    <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:17px;">bu sayfa boş</div>
+                  </div>
+                </sc-if>
+                <sc-for list="{{ letterEntries }}" as="e" hint-placeholder-count="6">
+                  <div onClick="{{ e.onClick }}" style="position:relative;height:46px;display:flex;align-items:flex-end;padding:0 4px 9px 40px;border-bottom:1px solid var(--rule);cursor:pointer;">
+                    <span style="{{ e.dotStyle }}"></span>
+                    <span style="font-family:'Caveat',cursive;font-weight:600;font-size:27px;line-height:.9;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64%;">{{ e.name }}</span>
+                    <span style="flex:1;border-bottom:1px dotted var(--rule);margin:0 10px 6px;min-width:14px;"></span>
+                    <span style="font-family:'EB Garamond',serif;font-size:16px;color:var(--ink);white-space:nowrap;"><span style="font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">{{ e.label }}</span>&nbsp;&nbsp;{{ e.phone }}</span>
+                  </div>
+                </sc-for>
+              </sc-if>
+
+              <!-- SEARCH MODE -->
+              <sc-if value="{{ isSearchMode }}">
+                <sc-if value="{{ searchEmpty }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:70%;gap:8px;color:var(--inkSoft);">
+                    <div style="font-family:'Playfair Display',serif;font-size:40px;color:var(--rule);">⌕</div>
+                    <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:17px;">"{{ query }}" için kayıt yok</div>
+                  </div>
+                </sc-if>
+                <sc-for list="{{ searchSections }}" as="sec" hint-placeholder-count="3">
+                  <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--gold);margin:14px 0 2px;padding-left:6px;">{{ sec.letter }}</div>
+                  <sc-for list="{{ sec.items }}" as="e" hint-placeholder-count="2">
+                    <div onClick="{{ e.onClick }}" style="position:relative;height:46px;display:flex;align-items:flex-end;padding:0 4px 9px 32px;border-bottom:1px solid var(--rule);cursor:pointer;">
+                      <span style="{{ e.dotStyle }}"></span>
+                      <span style="font-family:'Caveat',cursive;font-weight:600;font-size:27px;line-height:.9;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64%;">{{ e.name }}</span>
+                      <span style="flex:1;border-bottom:1px dotted var(--rule);margin:0 10px 6px;min-width:14px;"></span>
+                      <span style="font-family:'EB Garamond',serif;font-size:16px;color:var(--ink);white-space:nowrap;"><span style="font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">{{ e.label }}</span>&nbsp;&nbsp;{{ e.phone }}</span>
+                    </div>
+                  </sc-for>
+                </sc-for>
+              </sc-if>
+
+              <!-- GROUPS MODE -->
+              <sc-if value="{{ isGroupsMode }}">
+                <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px;">
+                  <sc-for list="{{ groupCards }}" as="g" hint-placeholder-count="3">
+                    <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--cardBg);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);position:relative;">
+                      <span style="position:absolute;left:0;top:8px;bottom:8px;width:5px;border-radius:0 3px 3px 0;background:{{ g.color }};"></span>
+                      <div style="flex:1;min-width:0;padding-left:8px;">
+                        <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--ink);">{{ g.name }}</div>
+                        <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:14px;color:var(--inkSoft);">{{ g.count }} kayıt</div>
+                      </div>
+                      <button onClick="{{ g.onRename }}" style="border:none;background:transparent;color:var(--gold);font-family:'EB Garamond',serif;font-size:14px;cursor:pointer;border-bottom:1px solid var(--gold);padding:2px 0;white-space:nowrap;">Adı değiştir</button>
+                      <button onClick="{{ g.onDelete }}" style="border:none;background:transparent;color:var(--danger);font-family:'EB Garamond',serif;font-size:14px;cursor:pointer;border-bottom:1px solid var(--danger);padding:2px 0;white-space:nowrap;">Sil</button>
+                    </div>
+                  </sc-for>
+                  <button onClick="{{ openNewGroup }}" style="border:1.5px dashed var(--rule);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:16px;padding:14px;border-radius:4px;cursor:pointer;">+ Yeni grup</button>
+                </div>
+              </sc-if>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- THUMB INDEX -->
+        <sc-if value="{{ showThumb }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;top:14px;bottom:14px;right:6px;width:30px;display:flex;flex-direction:column;gap:2px;z-index:8;">
+            <sc-for list="{{ thumbTabs }}" as="t" hint-placeholder-count="29">
+              <div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.letter }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= DETAIL CARD (fiş) ================= -->
+  <sc-if value="{{ detailOpen }}">
+    <div onClick="{{ closeDetail }}" style="position:absolute;inset:0;z-index:40;background:rgba(20,14,7,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fih-fade .15s ease;">
+      <div onClick="{{ stop }}" style="position:relative;width:100%;max-width:380px;max-height:88vh;overflow-y:auto;background:var(--cardBg);border-radius:5px;box-shadow:0 26px 60px -14px rgba(0,0,0,.6);transform:rotate(-1.2deg);animation:fih-pop .22s cubic-bezier(.2,.9,.3,1.2);padding:26px 24px 22px;" class="fih-scroll">
+        <div style="position:absolute;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--danger) 0 18px,transparent 18px 30px);opacity:.5;"></div>
+        <button onClick="{{ closeDetail }}" style="position:absolute;top:14px;right:14px;border:none;background:transparent;color:var(--inkSoft);font-size:22px;cursor:pointer;line-height:1;">×</button>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:6px;">
+          <div style="{{ detailSeal }}">{{ detailInitials }}</div>
+          <div style="font-family:'Caveat',cursive;font-weight:700;font-size:34px;line-height:.95;color:var(--ink);">{{ detailName }}</div>
+        </div>
+        <sc-if value="{{ detailHasGroups }}">
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;">
+            <sc-for list="{{ detailGroups }}" as="dg" hint-placeholder-count="2">
+              <span style="{{ dg.style }}">{{ dg.name }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--inkSoft);margin:22px 0 6px;">Telefon</div>
+        <sc-for list="{{ detailPhones }}" as="p" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'EB Garamond',serif;font-style:italic;font-size:12px;color:var(--inkSoft);">{{ p.label }}</div>
+              <div style="font-family:'EB Garamond',serif;font-size:18px;color:var(--ink);">{{ p.number }}</div>
+            </div>
+            <button onClick="{{ p.onCall }}" style="border:none;background:var(--gold);color:#3a2a0c;font-family:'EB Garamond',serif;font-weight:600;font-size:14px;padding:7px 14px;border-radius:6px;cursor:pointer;">Ara</button>
+            <button onClick="{{ p.onCopy }}" style="border:1px solid var(--rule);background:transparent;color:var(--inkSoft);font-family:'EB Garamond',serif;font-size:14px;padding:7px 12px;border-radius:6px;cursor:pointer;">Kopyala</button>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ detailHasEmail }}">
+          <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 6px;">E-posta</div>
+          <div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule);padding-bottom:9px;">
+            <div style="flex:1;min-width:0;font-family:'EB Garamond',serif;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ detailEmail }}</div>
+            <button onClick="{{ copyEmail }}" style="border:1px solid var(--rule);background:transparent;color:var(--inkSoft);font-family:'EB Garamond',serif;font-size:14px;padding:7px 12px;border-radius:6px;cursor:pointer;">Kopyala</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ detailHasNote }}">
+          <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 6px;">Not</div>
+          <div style="font-family:'Caveat',cursive;font-size:21px;line-height:1.3;color:var(--ink);">{{ detailNote }}</div>
+        </sc-if>
+
+        <div style="display:flex;gap:10px;margin-top:24px;">
+          <button onClick="{{ editSelected }}" style="flex:1;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:16px;padding:11px;border-radius:7px;cursor:pointer;">Düzenle</button>
+          <button onClick="{{ askDelete }}" style="flex:1;border:none;background:var(--danger);color:#fff;font-family:'EB Garamond',serif;font-size:16px;padding:11px;border-radius:7px;cursor:pointer;">Sil</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= FORM CARD ================= -->
+  <sc-if value="{{ formOpen }}">
+    <div onClick="{{ cancelForm }}" style="position:absolute;inset:0;z-index:45;background:rgba(20,14,7,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fih-fade .15s ease;">
+      <div onClick="{{ stop }}" class="fih-scroll" style="width:100%;max-width:400px;max-height:90vh;overflow-y:auto;background:var(--cardBg);border-radius:5px;box-shadow:0 26px 60px -14px rgba(0,0,0,.6);padding:24px 24px 22px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="font-family:'Playfair Display',serif;font-weight:800;font-size:24px;color:var(--gold);">{{ formTitle }}</div>
+          <button onClick="{{ cancelForm }}" style="border:none;background:transparent;color:var(--inkSoft);font-size:22px;cursor:pointer;line-height:1;">×</button>
+        </div>
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin-bottom:2px;">Ad *</div>
+        <input value="{{ draftAd }}" onChange="{{ onAd }}" placeholder="Ad" style="{{ adInputStyle }}" />
+        <sc-if value="{{ adError }}"><div style="font-family:'EB Garamond',serif;font-style:italic;font-size:13px;color:var(--danger);margin-top:4px;">{{ adErrorText }}</div></sc-if>
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin:18px 0 2px;">Soyad</div>
+        <input value="{{ draftSoyad }}" onChange="{{ onSoyad }}" placeholder="Soyad" style="width:100%;border:none;border-bottom:1.5px solid var(--rule);background:transparent;outline:none;font-family:'Caveat',cursive;font-size:24px;color:var(--ink);padding:3px 2px;" />
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 8px;">Telefonlar</div>
+        <sc-for list="{{ phoneRows }}" as="row" hint-placeholder-count="1">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+            <select value="{{ row.label }}" onChange="{{ row.onLabel }}" style="border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:14px;padding:9px 6px;outline:none;cursor:pointer;">
+              <option value="cep">cep</option>
+              <option value="ev">ev</option>
+              <option value="iş">iş</option>
+            </select>
+            <input value="{{ row.number }}" onChange="{{ row.onNumber }}" placeholder="Numara" inputmode="tel" style="flex:1;min-width:0;border:none;border-bottom:1.5px solid var(--rule);background:transparent;outline:none;font-family:'EB Garamond',serif;font-size:16px;color:var(--ink);padding:6px 2px;" />
+            <sc-if value="{{ row.canRemove }}"><button onClick="{{ row.onRemove }}" style="border:1px solid var(--rule);background:transparent;color:var(--danger);width:34px;height:36px;border-radius:6px;font-size:17px;cursor:pointer;line-height:1;flex-shrink:0;">×</button></sc-if>
+          </div>
+        </sc-for>
+        <button onClick="{{ addPhone }}" style="border:none;background:transparent;color:var(--gold);font-family:'EB Garamond',serif;font-size:15px;cursor:pointer;padding:2px 0;border-bottom:1px solid var(--gold);white-space:nowrap;">+ Telefon ekle</button>
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 2px;">E-posta</div>
+        <input value="{{ draftEmail }}" onChange="{{ onEmail }}" placeholder="ornek@mail.com" inputmode="email" style="width:100%;border:none;border-bottom:1.5px solid var(--rule);background:transparent;outline:none;font-family:'EB Garamond',serif;font-size:16px;color:var(--ink);padding:6px 2px;" />
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 4px;">Not</div>
+        <textarea value="{{ draftNote }}" onChange="{{ onNote }}" placeholder="Not…" rows="2" style="width:100%;border:1px solid var(--rule);border-radius:6px;background:transparent;outline:none;font-family:'Caveat',cursive;font-size:21px;color:var(--ink);padding:8px 10px;resize:vertical;line-height:1.3;"></textarea>
+
+        <div style="font-family:'EB Garamond',serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--inkSoft);margin:20px 0 8px;">Gruplar</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <sc-for list="{{ draftGroupChips }}" as="gc" hint-placeholder-count="3">
+            <button onClick="{{ gc.onClick }}" style="{{ gc.style }}"><span style="{{ gc.dotStyle }}"></span>{{ gc.name }}</button>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:26px;">
+          <button onClick="{{ cancelForm }}" style="flex:1;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:16px;padding:12px;border-radius:7px;cursor:pointer;">İptal</button>
+          <button onClick="{{ saveForm }}" style="flex:1;border:none;background:var(--gold);color:#3a2a0c;font-family:'EB Garamond',serif;font-weight:600;font-size:16px;padding:12px;border-radius:7px;cursor:pointer;">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= CONFIRM ================= -->
+  <sc-if value="{{ confirm }}">
+    <div onClick="{{ closeConfirm }}" style="position:absolute;inset:0;z-index:60;background:rgba(20,14,7,.55);display:flex;align-items:center;justify-content:center;padding:28px;animation:fih-fade .15s ease;">
+      <div onClick="{{ stop }}" style="background:var(--cardBg);border-radius:6px;padding:24px;width:100%;max-width:330px;box-shadow:0 24px 50px -12px rgba(0,0,0,.55);">
+        <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:21px;color:var(--ink);margin-bottom:7px;">{{ confirmTitle }}</div>
+        <div style="font-family:'EB Garamond',serif;font-size:15px;line-height:1.45;color:var(--inkSoft);margin-bottom:22px;">{{ confirmBody }}</div>
+        <div style="display:flex;gap:10px;">
+          <button onClick="{{ closeConfirm }}" style="flex:1;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:15px;padding:11px;border-radius:7px;cursor:pointer;">Vazgeç</button>
+          <button onClick="{{ confirmAction }}" style="{{ confirmBtnStyle }}">{{ confirmLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= GROUP DIALOG ================= -->
+  <sc-if value="{{ groupDialog }}">
+    <div onClick="{{ closeGroupDialog }}" style="position:absolute;inset:0;z-index:60;background:rgba(20,14,7,.55);display:flex;align-items:center;justify-content:center;padding:28px;animation:fih-fade .15s ease;">
+      <div onClick="{{ stop }}" style="background:var(--cardBg);border-radius:6px;padding:24px;width:100%;max-width:330px;box-shadow:0 24px 50px -12px rgba(0,0,0,.55);">
+        <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:21px;color:var(--ink);margin-bottom:16px;">{{ groupDialogTitle }}</div>
+        <input value="{{ groupDialogValue }}" onChange="{{ onGroupDialogInput }}" placeholder="Grup adı" style="width:100%;border:none;border-bottom:1.5px solid var(--ink);background:transparent;outline:none;font-family:'Caveat',cursive;font-size:24px;color:var(--ink);padding:4px 2px;margin-bottom:20px;" />
+        <div style="display:flex;gap:10px;">
+          <button onClick="{{ closeGroupDialog }}" style="flex:1;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:'EB Garamond',serif;font-size:15px;padding:11px;border-radius:7px;cursor:pointer;">Vazgeç</button>
+          <button onClick="{{ saveGroupDialog }}" style="flex:1;border:none;background:var(--gold);color:#3a2a0c;font-family:'EB Garamond',serif;font-weight:600;font-size:15px;padding:11px;border-radius:7px;cursor:pointer;">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= TOAST ================= -->
+  <sc-if value="{{ toast }}">
+    <div style="position:absolute;left:50%;bottom:30px;z-index:80;display:flex;align-items:center;gap:14px;background:var(--cardBg);border:1px solid var(--rule);padding:12px 18px;border-radius:7px;box-shadow:0 14px 32px -8px rgba(0,0,0,.5);animation:fih-slip .25s ease;transform:translateX(-50%);">
+      <span style="font-family:'EB Garamond',serif;font-size:15px;color:var(--ink);white-space:nowrap;">{{ toastMsg }}</span>
+      <sc-if value="{{ toastHasAction }}"><button onClick="{{ toastAction }}" style="border:none;background:transparent;color:var(--gold);font-family:'EB Garamond',serif;font-weight:600;font-size:15px;cursor:pointer;border-bottom:1px solid var(--gold);padding:1px 0;">{{ toastActionLabel }}</button></sc-if>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1060,&quot;height&quot;:700},&quot;cover&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Cognac&quot;,&quot;Bordo&quot;,&quot;Lacivert&quot;,&quot;Yosun&quot;],&quot;default&quot;:&quot;Cognac&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;day&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = {
+    mode: 'contacts', theme: 'day', query: '', activeGroup: 'Tümü',
+    activeLetter: 'A', turning: false,
+    selectedId: null, draft: null, draftErrors: {},
+    toast: null, confirm: null, groupDialog: null, isWide: true,
+    groups: ['Aile', 'İş', 'Arkadaş'],
+    contacts: [
+      { id: 1, ad: 'Ahmet', soyad: 'Yılmaz', phones: [{ label: 'cep', number: '0532 214 88 90' }, { label: 'ev', number: '0212 455 12 03' }], email: 'ahmet.yilmaz@mail.com', note: 'Apartman yöneticisi.', groups: ['Aile'] },
+      { id: 2, ad: 'Ayşe', soyad: 'Demir', phones: [{ label: 'cep', number: '0533 902 41 17' }, { label: 'iş', number: '0216 330 70 22' }], email: 'ayse.demir@firma.com', note: '', groups: ['İş'] },
+      { id: 11, ad: 'Aslı', soyad: 'Korkmaz', phones: [{ label: 'cep', number: '0544 218 60 73' }], email: 'asli.korkmaz@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 12, ad: 'Ali', soyad: 'Vural', phones: [{ label: 'cep', number: '0531 470 95 12' }, { label: 'iş', number: '0212 611 38 40' }], email: 'ali.vural@firma.com', note: '', groups: ['İş'] },
+      { id: 13, ad: 'Arda', soyad: 'Güneş', phones: [{ label: 'cep', number: '0506 332 18 77' }], email: '', note: 'Komşu.', groups: ['Aile'] },
+      { id: 3, ad: 'Burak', soyad: 'Öztürk', phones: [{ label: 'cep', number: '0541 678 23 44' }, { label: 'iş', number: '0212 244 90 10' }], email: 'burak@studyo.co', note: 'Logo revizyonu bekliyor.', groups: ['İş', 'Arkadaş'] },
+      { id: 14, ad: 'Berk', soyad: 'Aktaş', phones: [{ label: 'cep', number: '0539 805 24 61' }], email: 'berk.aktas@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 15, ad: 'Bora', soyad: 'Tunç', phones: [{ label: 'cep', number: '0543 119 76 30' }, { label: 'ev', number: '0312 287 55 14' }], email: 'bora.tunc@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 16, ad: 'Cem', soyad: 'Doğan', phones: [{ label: 'cep', number: '0537 642 09 88' }, { label: 'iş', number: '0216 478 21 90' }], email: 'cem.dogan@firma.com', note: 'Sözleşme yenileme.', groups: ['İş'] },
+      { id: 17, ad: 'Ceren', soyad: 'Erdoğan', phones: [{ label: 'cep', number: '0505 271 63 42' }], email: 'ceren.erdogan@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 4, ad: 'Çağla', soyad: 'Şahin', phones: [{ label: 'cep', number: '0536 145 77 81' }], email: 'cagla.sahin@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 18, ad: 'Defne', soyad: 'Bulut', phones: [{ label: 'cep', number: '0532 908 17 25' }], email: 'defne.bulut@mail.com', note: '', groups: ['Arkadaş', 'Aile'] },
+      { id: 5, ad: 'Deniz', soyad: 'Kaya', phones: [{ label: 'cep', number: '0505 320 64 19' }], email: '', note: 'Üniversiteden.', groups: ['Arkadaş', 'Aile'] },
+      { id: 19, ad: 'Doruk', soyad: 'Aksoy', phones: [{ label: 'cep', number: '0541 356 82 09' }], email: '', note: '', groups: ['İş'] },
+      { id: 6, ad: 'Elif', soyad: 'Çelik', phones: [{ label: 'cep', number: '0538 771 09 53' }, { label: 'ev', number: '0312 419 88 27' }], email: 'elif.celik@mail.com', note: '', groups: ['Aile'] },
+      { id: 20, ad: 'Ebru', soyad: 'Acar', phones: [{ label: 'cep', number: '0538 224 71 60' }, { label: 'iş', number: '0224 663 12 05' }], email: 'ebru.acar@firma.com', note: '', groups: ['İş'] },
+      { id: 21, ad: 'Emre', soyad: 'Çetin', phones: [{ label: 'cep', number: '0533 517 40 88' }], email: 'emre.cetin@mail.com', note: 'Halı saha cuma 20:00.', groups: ['Arkadaş'] },
+      { id: 22, ad: 'Eren', soyad: 'Polat', phones: [{ label: 'cep', number: '0507 740 96 33' }], email: '', note: '', groups: ['Arkadaş'] },
+      { id: 7, ad: 'İlknur', soyad: 'Aydın', phones: [{ label: 'cep', number: '0542 286 33 70' }], email: 'ilknur.aydin@kurum.gov.tr', note: 'Pazartesi ara.', groups: ['İş'] },
+      { id: 25, ad: 'Kerem', soyad: 'Şimşek', phones: [{ label: 'cep', number: '0536 661 28 04' }, { label: 'iş', number: '0212 559 70 18' }], email: 'kerem.simsek@firma.com', note: '', groups: ['İş'] },
+      { id: 8, ad: 'Mehmet', soyad: 'Şen', phones: [{ label: 'cep', number: '0535 660 12 48' }, { label: 'iş', number: '0224 271 55 60' }], email: 'mehmet.sen@firma.com', note: '', groups: ['İş'] },
+      { id: 26, ad: 'Murat', soyad: 'Koç', phones: [{ label: 'cep', number: '0505 413 90 27' }], email: '', note: '', groups: ['Aile'] },
+      { id: 27, ad: 'Nazlı', soyad: 'Taş', phones: [{ label: 'cep', number: '0539 178 65 41' }], email: 'nazli.tas@mail.com', note: '', groups: ['Arkadaş'] },
+      { id: 28, ad: 'Onur', soyad: 'Kılıç', phones: [{ label: 'cep', number: '0543 820 36 79' }], email: 'onur.kilic@mail.com', note: '', groups: ['İş'] },
+      { id: 9, ad: 'Selin', soyad: 'Yıldız', phones: [{ label: 'cep', number: '0507 884 26 95' }], email: 'selin.yildiz@mail.com', note: 'Doğum günü 14 Mart.', groups: ['Arkadaş'] },
+      { id: 29, ad: 'Tolga', soyad: 'Avcı', phones: [{ label: 'cep', number: '0537 295 71 60' }], email: '', note: '', groups: ['Arkadaş'] },
+      { id: 10, ad: 'Zeynep', soyad: 'Arslan', phones: [{ label: 'cep', number: '0530 512 47 88' }, { label: 'ev', number: '0232 367 21 09' }], email: 'zeynep.arslan@mail.com', note: '', groups: ['Aile'] },
+    ],
+  };
+
+  TR = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  PALETTE = ['#a8584f', '#7d8a52', '#b58a32', '#5f728f', '#8a5f87', '#4f8a82', '#a86f3c', '#6b6f8a'];
+
+  componentDidMount() {
+    if (this.props.theme) this.setState({ theme: this.props.theme });
+    const first = this.firstPresentLetter();
+    this.setState({ activeLetter: first });
+    if (this.deskEl && typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(entries => {
+        const w = entries[0].contentRect.width;
+        const wide = w >= 820;
+        if (wide !== this.state.isWide) this.setState({ isWide: wide });
+      });
+      this._ro.observe(this.deskEl);
+      this.setState({ isWide: this.deskEl.clientWidth >= 820 });
+    }
+  }
+  componentWillUnmount() { this._ro && this._ro.disconnect(); clearTimeout(this._turn); clearTimeout(this._toastTimer); }
+  setDeskRef = (el) => { this.deskEl = el; };
+  setPageRef = (el) => { this.pageEl = el; };
+
+  trUpper(s) { return (s || '').split('').map(c => c === 'i' ? 'İ' : c === 'ı' ? 'I' : c.toLocaleUpperCase('tr')).join(''); }
+  cmp(a, b) {
+    a = this.trUpper(a); b = this.trUpper(b);
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) {
+      const ia = this.TR.indexOf(a[i]), ib = this.TR.indexOf(b[i]);
+      if (ia !== ib) { if (ia < 0 || ib < 0) return a[i] < b[i] ? -1 : 1; return ia - ib; }
+    }
+    return a.length - b.length;
+  }
+  letterOf(c) { return this.trUpper(c.ad)[0] || '#'; }
+  initials(c) { return (this.trUpper(c.ad)[0] || '') + (this.trUpper(c.soyad)[0] || ''); }
+  groupColor(name) { const i = this.state.groups.indexOf(name); return this.PALETTE[(i < 0 ? 0 : i) % this.PALETTE.length]; }
+
+  byGroup() {
+    const { contacts, activeGroup } = this.state;
+    return activeGroup === 'Tümü' ? contacts : contacts.filter(c => c.groups.includes(activeGroup));
+  }
+  firstPresentLetter() {
+    const arr = this.byGroup().slice().sort((a, b) => this.cmp(a.ad, b.ad));
+    return arr.length ? this.letterOf(arr[0]) : 'A';
+  }
+  sortContacts(arr) { return arr.slice().sort((a, b) => this.cmp(a.ad, b.ad) || this.cmp(a.soyad, b.soyad)); }
+
+  theme() {
+    const night = this.state.theme === 'night';
+    const covers = {
+      Cognac: { l: '#8a4a28', d: '#5c2f18', e: '#46230f', rib: '#b25b52', ribD: '#8a3f38' },
+      Bordo: { l: '#6e2b2b', d: '#481919', e: '#341111', rib: '#c2a05a', ribD: '#9c7d3a' },
+      Lacivert: { l: '#2c3a5a', d: '#1d2842', e: '#141d33', rib: '#c2a05a', ribD: '#9c7d3a' },
+      Yosun: { l: '#34503a', d: '#26402c', e: '#1a2e1f', rib: '#c2a05a', ribD: '#9c7d3a' },
+    };
+    const cv = covers[this.props.cover] || covers.Cognac;
+    const wood = night
+      ? 'radial-gradient(58% 52% at 50% 40%, rgba(255,206,140,.16), rgba(255,206,140,0) 62%), radial-gradient(150% 110% at 50% -8%, #2a1d12, #120c06 60%, #090602 100%)'
+      : 'radial-gradient(150% 110% at 50% -6%, #4d3924 0%, #2d2014 56%, #1c130b 100%)';
+    return {
+      '--leather': cv.l, '--leatherD': cv.d, '--leatherE': cv.e, '--ribbon': cv.rib, '--ribbonD': cv.ribD,
+      '--wood': wood,
+      '--paper': night ? '#e6d8b3' : '#f4e9cf', '--paper2': night ? '#d7c79c' : '#ead9b6',
+      '--cardBg': night ? '#efe2bf' : '#faf2db',
+      '--rule': night ? '#c2ac7d' : '#d4bf94', '--margin': night ? '#bd8472' : '#cf8d7d',
+      '--ink': night ? '#322c22' : '#3a342a', '--inkSoft': night ? '#736853' : '#857a62',
+      '--gold': night ? '#cba646' : '#a9842a', '--gold1': '#e8c96e', '--gold2': '#b08524',
+      '--danger': night ? '#c25b54' : '#b14b44',
+    };
+  }
+
+  showToast(msg, actionLabel, onAction) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: { msg, actionLabel, onAction } });
+    this._toastTimer = setTimeout(() => this.setState({ toast: null }), 3600);
+  }
+  copy(text, msg) { try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) {} this.showToast(msg); }
+
+  // navigation
+  goLetter = (L) => {
+    if (this.state.turning) return;
+    this.setState({ turning: true });
+    clearTimeout(this._turn);
+    this._turn = setTimeout(() => {
+      this.setState({ activeLetter: L, turning: false, query: '', mode: 'contacts' });
+      if (this.pageEl) this.pageEl.scrollTop = 0;
+    }, 175);
+  };
+  onSearch = (e) => this.setState({ query: e.target.value });
+  clearSearch = () => this.setState({ query: '' });
+  setGroup = (g) => this.setState(s => {
+    const ng = { activeGroup: g, query: '' };
+    return ng;
+  }, () => { const f = this.firstPresentLetter(); this.setState({ activeLetter: f }); });
+  toggleTheme = () => this.setState(s => ({ theme: s.theme === 'night' ? 'day' : 'night' }));
+  toggleMode = () => this.setState(s => ({ mode: s.mode === 'groups' ? 'contacts' : 'groups', query: '' }));
+
+  // detail
+  openDetail = (id) => this.setState({ selectedId: id });
+  closeDetail = () => this.setState({ selectedId: null });
+  editSelected = () => { const c = this.state.contacts.find(x => x.id === this.state.selectedId); this.startEdit(c); };
+
+  // form
+  openAdd = () => this.setState({ draft: { id: null, ad: '', soyad: '', phones: [{ label: 'cep', number: '' }], email: '', note: '', groups: [] }, draftErrors: {}, selectedId: null });
+  startEdit = (c) => this.setState({ draft: JSON.parse(JSON.stringify(c)), draftErrors: {}, selectedId: null });
+  cancelForm = () => this.setState({ draft: null });
+  patchDraft = (p) => this.setState(s => ({ draft: { ...s.draft, ...p } }));
+  onAd = (e) => this.patchDraft({ ad: e.target.value });
+  onSoyad = (e) => this.patchDraft({ soyad: e.target.value });
+  onEmail = (e) => this.patchDraft({ email: e.target.value });
+  onNote = (e) => this.patchDraft({ note: e.target.value });
+  updatePhone = (i, f, v) => this.setState(s => { const ph = s.draft.phones.slice(); ph[i] = { ...ph[i], [f]: v }; return { draft: { ...s.draft, phones: ph } }; });
+  addPhone = () => this.setState(s => ({ draft: { ...s.draft, phones: [...s.draft.phones, { label: 'cep', number: '' }] } }));
+  removePhone = (i) => this.setState(s => ({ draft: { ...s.draft, phones: s.draft.phones.filter((_, j) => j !== i) } }));
+  toggleDraftGroup = (g) => this.setState(s => { const has = s.draft.groups.includes(g); return { draft: { ...s.draft, groups: has ? s.draft.groups.filter(x => x !== g) : [...s.draft.groups, g] } }; });
+  saveForm = () => {
+    const d = this.state.draft;
+    if (!d.ad.trim()) { this.setState({ draftErrors: { ad: 'Ad alanı zorunludur.' } }); return; }
+    const clean = { ...d, ad: d.ad.trim(), soyad: d.soyad.trim(), phones: d.phones.filter(p => p.number.trim()) };
+    if (d.id == null) {
+      const id = Math.max(0, ...this.state.contacts.map(c => c.id)) + 1; clean.id = id;
+      this.setState(s => ({ contacts: [...s.contacts, clean], draft: null, selectedId: id, activeLetter: this.letterOf(clean), query: '', mode: 'contacts' }));
+      this.showToast('Kayıt eklendi');
+    } else {
+      this.setState(s => ({ contacts: s.contacts.map(c => c.id === d.id ? clean : c), draft: null, selectedId: d.id }));
+      this.showToast('Kaydedildi');
+    }
+  };
+
+  askDelete = () => {
+    const c = this.state.contacts.find(x => x.id === this.state.selectedId);
+    this.setState({ confirm: { title: 'Kaydı sil?', body: `"${c.ad} ${c.soyad}" defterden silinecek. Geri alabilirsiniz.`, label: 'Sil', danger: true, onConfirm: () => this.doDelete(c.id) } });
+  };
+  doDelete = (id) => {
+    const idx = this.state.contacts.findIndex(c => c.id === id);
+    const removed = this.state.contacts[idx];
+    this.setState(s => ({ contacts: s.contacts.filter(c => c.id !== id), confirm: null, selectedId: null }));
+    this.showToast('Kayıt silindi', 'Geri al', () => this.setState(s => { const arr = s.contacts.slice(); arr.splice(idx, 0, removed); return { contacts: arr, toast: null }; }));
+  };
+
+  // groups
+  openNewGroup = () => this.setState({ groupDialog: { mode: 'new', value: '', original: null } });
+  openRename = (g) => this.setState({ groupDialog: { mode: 'rename', value: g, original: g } });
+  onGroupDialogInput = (e) => this.setState(s => ({ groupDialog: { ...s.groupDialog, value: e.target.value } }));
+  closeGroupDialog = () => this.setState({ groupDialog: null });
+  saveGroupDialog = () => {
+    const gd = this.state.groupDialog; const v = gd.value.trim();
+    if (!v) { this.closeGroupDialog(); return; }
+    if (gd.mode === 'new') {
+      if (!this.state.groups.includes(v)) this.setState(s => ({ groups: [...s.groups, v] }));
+      this.setState({ groupDialog: null }); this.showToast('Grup eklendi');
+    } else {
+      this.setState(s => ({
+        groups: s.groups.map(x => x === gd.original ? v : x),
+        contacts: s.contacts.map(c => ({ ...c, groups: c.groups.map(x => x === gd.original ? v : x) })),
+        activeGroup: s.activeGroup === gd.original ? v : s.activeGroup, groupDialog: null,
+      }));
+      this.showToast('Grup yeniden adlandırıldı');
+    }
+  };
+  askDeleteGroup = (g) => this.setState({ confirm: { title: `"${g}" grubunu sil?`, body: 'Kişiler silinmez, sadece gruptan çıkarılır.', label: 'Sil', danger: true, onConfirm: () => this.doDeleteGroup(g) } });
+  doDeleteGroup = (g) => {
+    this.setState(s => ({
+      groups: s.groups.filter(x => x !== g),
+      contacts: s.contacts.map(c => ({ ...c, groups: c.groups.filter(x => x !== g) })),
+      activeGroup: s.activeGroup === g ? 'Tümü' : s.activeGroup, confirm: null,
+    }));
+    this.showToast('Grup silindi');
+  };
+
+  closeConfirm = () => this.setState({ confirm: null });
+  stop = (e) => e.stopPropagation();
+
+  renderVals() {
+    const s = this.state;
+    const night = s.theme === 'night';
+    const inGroup = this.byGroup();
+    const q = s.query.trim();
+    const ql = q.toLowerCase();
+    const qd = q.replace(/\D/g, '');
+
+    // counts per letter (group-filtered)
+    const countByLetter = {};
+    inGroup.forEach(c => { const L = this.letterOf(c); countByLetter[L] = (countByLetter[L] || 0) + 1; });
+
+    const rightMode = s.mode === 'groups' ? 'groups' : (q ? 'search' : 'letter');
+
+    // thumb tabs
+    const thumbTabs = this.TR.split('').map((L, i) => {
+      const cnt = countByLetter[L] || 0;
+      const gild = i < 6;                      // A B C Ç D E — uniform gold tabs
+      const active = rightMode === 'letter' && L === s.activeLetter;
+      const weight = gild ? 2.2 : 1;           // equal within each tier (no density sizing)
+      const minH = gild ? 30 : 15;
+      let bg, color, fw, border, shadow = 'none', tx = '0';
+      if (active) { bg = 'linear-gradient(90deg,var(--gold1),var(--gold2))'; color = '#3a2a0c'; fw = 800; border = '1px solid var(--gold2)'; shadow = '-3px 0 7px rgba(0,0,0,.22)'; tx = '-5px'; }
+      else if (gild) { bg = 'linear-gradient(90deg,var(--gold1),var(--gold2))'; color = '#4a3414'; fw = 800; border = '1px solid rgba(0,0,0,.12)'; }
+      else if (cnt > 0) { bg = 'var(--cardBg)'; color = 'var(--ink)'; fw = 700; border = '1px solid var(--rule)'; }
+      else { bg = 'transparent'; color = 'var(--inkSoft)'; fw = 600; border = '1px dashed var(--rule)'; }
+      return {
+        letter: L, onClick: () => this.goLetter(L),
+        style: `flex:${weight.toFixed(2)} 1 0;min-height:${minH}px;display:flex;align-items:center;justify-content:center;font-family:'EB Garamond',serif;font-size:11.5px;font-weight:${fw};color:${color};background:${bg};border:${border};border-right:none;border-radius:4px 0 0 4px;cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s;transform:translateX(${tx});box-shadow:${shadow};opacity:${cnt > 0 || gild ? 1 : .6};`,
+      };
+    });
+
+    // group ribbons
+    const ribBase = 'display:flex;align-items:center;gap:10px;border:none;cursor:pointer;font-family:"EB Garamond",serif;font-size:16px;padding:9px 14px;border-radius:4px 16px 16px 4px;transition:all .12s;width:100%;';
+    const chipBase = 'flex-shrink:0;display:flex;align-items:center;gap:6px;border:none;cursor:pointer;font-family:"EB Garamond",serif;font-size:14px;padding:6px 13px;border-radius:20px;white-space:nowrap;';
+    const ribList = ['Tümü', ...s.groups];
+    const groupRibbons = ribList.map(g => {
+      const on = s.activeGroup === g;
+      const col = g === 'Tümü' ? 'var(--inkSoft)' : this.groupColor(g);
+      const cnt = g === 'Tümü' ? s.contacts.length : s.contacts.filter(c => c.groups.includes(g)).length;
+      return {
+        name: g, count: cnt, onClick: () => this.setGroup(g),
+        dotStyle: `width:10px;height:10px;border-radius:50%;flex-shrink:0;background:${col};box-shadow:${on ? '0 0 0 2px rgba(255,255,255,.5)' : 'none'};`,
+        style: ribBase + (on ? `background:${g === 'Tümü' ? 'var(--ink)' : col};color:#faf2db;box-shadow:0 2px 6px rgba(0,0,0,.2);` : 'background:rgba(0,0,0,.04);color:var(--ink);'),
+        chipStyle: chipBase + (on ? `background:${g === 'Tümü' ? 'var(--ink)' : col};color:#faf2db;` : 'background:rgba(0,0,0,.05);color:var(--ink);'),
+      };
+    });
+
+    // entries
+    const mkEntry = (c) => {
+      const p = c.phones[0] || { label: '', number: '—' };
+      return {
+        name: (c.ad + ' ' + c.soyad).trim(), phone: p.number || '—', label: p.label || '',
+        dotStyle: `position:absolute;left:14px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:${c.groups.length ? this.groupColor(c.groups[0]) : 'transparent'};border:${c.groups.length ? 'none' : '1px solid var(--rule)'};`,
+        onClick: () => this.openDetail(c.id),
+      };
+    };
+    const letterArr = this.sortContacts(inGroup.filter(c => this.letterOf(c) === s.activeLetter));
+    const letterEntries = letterArr.map(mkEntry);
+
+    // search
+    let searchSections = [], searchEmpty = false;
+    if (rightMode === 'search') {
+      const matches = inGroup.filter(c => {
+        const hay = (c.ad + ' ' + c.soyad).toLowerCase();
+        const digits = c.phones.map(p => p.number).join('').replace(/\D/g, '');
+        return hay.includes(ql) || (qd && digits.includes(qd));
+      });
+      const sorted = this.sortContacts(matches);
+      const map = {};
+      sorted.forEach(c => { const L = this.letterOf(c); (map[L] = map[L] || []).push(c); });
+      searchSections = this.TR.split('').filter(L => map[L]).map(L => ({ letter: L, items: map[L].map(mkEntry) }));
+      searchEmpty = matches.length === 0;
+    }
+
+    // group cards
+    const groupCards = s.groups.map(g => ({
+      name: g, count: s.contacts.filter(c => c.groups.includes(g)).length, color: this.groupColor(g),
+      onRename: () => this.openRename(g), onDelete: () => this.askDeleteGroup(g),
+    }));
+
+    // detail
+    const sel = s.contacts.find(c => c.id === s.selectedId);
+    let detail = {};
+    if (sel) {
+      detail = {
+        detailInitials: this.initials(sel), detailName: (sel.ad + ' ' + sel.soyad).trim(),
+        detailSeal: `width:52px;height:52px;border-radius:50%;flex-shrink:0;background:${sel.groups.length ? this.groupColor(sel.groups[0]) : 'var(--inkSoft)'};color:#faf2db;display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-weight:700;font-size:24px;box-shadow:0 2px 5px rgba(0,0,0,.25);`,
+        detailHasGroups: sel.groups.length > 0,
+        detailGroups: sel.groups.map(g => ({ name: g, style: `font-family:'EB Garamond',serif;font-size:13px;color:#faf2db;background:${this.groupColor(g)};padding:3px 11px;border-radius:12px;` })),
+        detailPhones: sel.phones.map(p => ({ label: p.label, number: p.number, onCall: () => this.showToast('Aranıyor: ' + p.number), onCopy: () => this.copy(p.number, 'Numara kopyalandı') })),
+        detailHasEmail: !!sel.email, detailEmail: sel.email, copyEmail: () => this.copy(sel.email, 'E-posta kopyalandı'),
+        detailHasNote: !!sel.note, detailNote: sel.note,
+      };
+    }
+
+    // form
+    const d = s.draft; let form = {};
+    if (d) {
+      const adErr = !!s.draftErrors.ad;
+      form = {
+        formTitle: d.id == null ? 'Yeni kayıt' : 'Düzenle',
+        draftAd: d.ad, draftSoyad: d.soyad, draftEmail: d.email, draftNote: d.note,
+        adError: adErr, adErrorText: s.draftErrors.ad || '',
+        adInputStyle: `width:100%;border:none;border-bottom:1.5px solid ${adErr ? 'var(--danger)' : 'var(--ink)'};background:transparent;outline:none;font-family:'Caveat',cursive;font-size:26px;color:var(--ink);padding:3px 2px;`,
+        phoneRows: d.phones.map((p, i) => ({ label: p.label, number: p.number, canRemove: d.phones.length > 1, onLabel: (e) => this.updatePhone(i, 'label', e.target.value), onNumber: (e) => this.updatePhone(i, 'number', e.target.value), onRemove: () => this.removePhone(i) })),
+        draftGroupChips: s.groups.map(g => {
+          const on = d.groups.includes(g); const col = this.groupColor(g);
+          return { name: g, onClick: () => this.toggleDraftGroup(g),
+            dotStyle: `width:9px;height:9px;border-radius:50%;background:${col};`,
+            style: `display:flex;align-items:center;gap:7px;border:1px solid ${on ? col : 'var(--rule)'};cursor:pointer;font-family:'EB Garamond',serif;font-size:15px;padding:7px 13px;border-radius:18px;background:${on ? col : 'transparent'};color:${on ? '#faf2db' : 'var(--ink)'};` };
+        }),
+      };
+    }
+
+    // headers
+    const activeCount = countByLetter[s.activeLetter] || 0;
+    let pageHeader, pageSub;
+    if (rightMode === 'groups') { pageHeader = 'Gruplar'; pageSub = s.groups.length + ' grup'; }
+    else if (rightMode === 'search') { pageHeader = 'Arama'; pageSub = '"' + q + '"'; }
+    else { pageHeader = s.activeLetter; pageSub = activeCount + ' kayıt'; }
+
+    const isWide = s.isWide;
+    return {
+      desk: { position: 'relative', minHeight: '100vh', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isWide ? '34px' : '0', background: 'var(--wood)', backgroundColor: '#1c130b', ...this.theme() },
+      book: {
+        position: 'relative', display: 'flex',
+        width: isWide ? 'min(1060px, 100vw - 68px)' : '100vw',
+        height: isWide ? 'min(700px, 92vh)' : '100vh',
+        background: 'linear-gradient(160deg,var(--leather),var(--leatherD))',
+        padding: isWide ? '14px' : '8px', borderRadius: isWide ? '7px 11px 11px 7px' : '0',
+        boxShadow: night ? '0 40px 90px -24px rgba(0,0,0,.85)' : '0 40px 90px -28px rgba(0,0,0,.6)',
+      },
+      pagesWrap: { position: 'relative', display: 'flex', flex: 1, borderRadius: isWide ? '3px' : '0', overflow: 'hidden', boxShadow: 'inset 0 0 0 1px ' + (night ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.18)') },
+      leftPage: { position: 'relative', flex: '0 0 40%', display: 'flex', flexDirection: 'column', padding: '28px 30px 24px', background: 'linear-gradient(105deg,var(--paper),var(--paper2))', boxShadow: 'inset -22px 0 28px -22px rgba(0,0,0,.4)' },
+      rightPage: { position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', background: 'linear-gradient(255deg,var(--paper),var(--paper2))', boxShadow: isWide ? 'inset 22px 0 28px -22px rgba(0,0,0,.32)' : 'none', overflow: 'hidden' },
+      turnWrap: { position: 'absolute', inset: 0, transformOrigin: 'left center', transform: s.turning ? 'rotateY(-34deg) translateX(-6px)' : 'rotateY(0) translateX(0)', opacity: s.turning ? 0.12 : 1, transition: 'transform .18s ease, opacity .18s ease' },
+
+      isWide, isNarrow: !isWide,
+      lampIcon: night ? '☾' : '☀',
+      query: s.query, hasQuery: !!s.query, onSearch: this.onSearch, clearSearch: this.clearSearch,
+      groupRibbons,
+      bigLabel: rightMode === 'groups' ? 'G' : s.activeLetter,
+      bigCount: rightMode === 'groups' ? (s.groups.length + ' grup') : (activeCount + ' kayıt'),
+      modeLink: s.mode === 'groups' ? 'Kişilere dön' : 'Gruplar',
+      openAdd: this.openAdd, toggleMode: this.toggleMode, toggleTheme: this.toggleTheme,
+
+      pageHeader, pageSub,
+      isLetterMode: rightMode === 'letter', isSearchMode: rightMode === 'search', isGroupsMode: rightMode === 'groups',
+      letterEntries, letterEmpty: rightMode === 'letter' && letterArr.length === 0,
+      searchSections, searchEmpty,
+      groupCards, openNewGroup: this.openNewGroup,
+      showThumb: rightMode !== 'groups', thumbTabs,
+      setDeskRef: this.setDeskRef, setPageRef: this.setPageRef,
+
+      detailOpen: !!sel, closeDetail: this.closeDetail, editSelected: this.editSelected, askDelete: this.askDelete, ...detail,
+      formOpen: !!d, cancelForm: this.cancelForm, saveForm: this.saveForm, addPhone: this.addPhone,
+      onAd: this.onAd, onSoyad: this.onSoyad, onEmail: this.onEmail, onNote: this.onNote, ...form,
+
+      toast: !!s.toast, toastMsg: s.toast && s.toast.msg, toastHasAction: !!(s.toast && s.toast.actionLabel),
+      toastActionLabel: s.toast && s.toast.actionLabel, toastAction: s.toast && s.toast.onAction,
+      confirm: !!s.confirm, confirmTitle: s.confirm && s.confirm.title, confirmBody: s.confirm && s.confirm.body,
+      confirmLabel: s.confirm && s.confirm.label, confirmAction: s.confirm && s.confirm.onConfirm, closeConfirm: this.closeConfirm,
+      confirmBtnStyle: `flex:1;border:none;font-family:'EB Garamond',serif;font-weight:600;font-size:15px;padding:11px;border-radius:7px;cursor:pointer;color:#fff;background:${s.confirm && s.confirm.danger ? 'var(--danger)' : 'var(--gold)'};`,
+      groupDialog: !!s.groupDialog, groupDialogTitle: s.groupDialog && (s.groupDialog.mode === 'new' ? 'Yeni grup' : 'Yeniden adlandır'),
+      groupDialogValue: s.groupDialog ? s.groupDialog.value : '', onGroupDialogInput: this.onGroupDialogInput,
+      closeGroupDialog: this.closeGroupDialog, saveGroupDialog: this.saveGroupDialog, stop: this.stop,
+    };
+  }
+}
+</script>
+</body>
+</html>
