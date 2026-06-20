@@ -2,8 +2,11 @@
   "schema": "divan-progress/1",
   "updated": "2026-06-20",
   "title": "fihrist — Yol Haritası",
-  "pct": 100,
-  "current": { "phase": "Tamamlandı", "item": "v0.1.1 — web + api + contracts (orval client) tam" },
+  "pct": 97,
+  "current": {
+    "phase": "Deploy — Render + Neon",
+    "item": "Config hazır (render.yaml + auth gate + DEPLOY.md); Neon proje + Render Blueprint = kullanıcı konsol adımları"
+  },
   "phases": [
     {
       "no": 0,

@@ -6,7 +6,9 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import { Pool } from 'pg'
 
 async function main(): Promise<void> {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  // Neon: migration için DIRECT bağlantı (pooler/PgBouncer migration'da sorun çıkarabilir); yoksa DATABASE_URL.
+  const connectionString = process.env.MIGRATE_DATABASE_URL ?? process.env.DATABASE_URL
+  const pool = new Pool({ connectionString })
   const db = drizzle(pool)
   await migrate(db, { migrationsFolder: './drizzle' })
   await pool.end()

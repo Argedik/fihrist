@@ -7,8 +7,9 @@
 ## ▶ DURUM & SONRAKİ ADIM  _(resume çapası — her oturum BURAYI önce oku)_
 
 - **Mevcut faz:** **TAMAMLANDI** ✅ (FAZ 0/1/2/3/5 hepsi bitti; FAZ 4 mobil İPTAL). **v0.1.1** — web (birebir tasarım) + api (NestJS+Drizzle+Postgres) + contracts (orval client) tam entegre; local↔api CRUD.
-- **Son güncelleme:** 2026-06-20
-- **Sıradaki tek eylem:** yok (çekirdek v1 tamam). Olası genişleme: Neon prod provizyon, openapi-gen ek client'lar, görsel a11y (D8-ötesi).
+- **Son güncelleme:** 2026-06-21
+- **Deploy:** config HAZIR — **Render (web+api) + Neon**; `render.yaml` (migrate→build, secrets sync:false, fromService URL'ler) + paylaşılan-secret kapısı (`x-api-key`, API_SECRET set ise) + `DEPLOY.md` adım-adım. **Sıradaki = kullanıcı konsol adımları** (Neon proje → DATABASE_URL/MIGRATE; Render Blueprint → secret'lar). Build/biome/e2e + guard (401/200) doğrulandı.
+- **Bloke eden:** deploy = kullanıcı cloud hesapları (Neon + Render) + secret'lar (konsol). Geri kalan otonom değil (gizli/konsol).
 - **Bloke eden:** yok. (Neon prod = deploy-zamanı DATABASE_URL + ?sslmode=require; dev Docker PG ile tam çalışıyor.)
 - **apps/web doğrulama:** `pnpm --filter web dev` · `build` temiz · `test:e2e` = 14/14 (§9). Görsel birebir: §6 + kullanıcı (support.js yok).
 - **apps/api doğrulama:** `pnpm --filter api db:up && db:migrate && db:seed && start` (API :3100, docs /api-docs; Docker PG :5433) · `build` temiz · `test:e2e` = 11/11 (contacts+groups CRUD, rename-propagasyon, delete-koruma) · `openapi` → packages/contracts/openapi.json (8 endpoint). Web api-modu: `VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev` → 27 kişi API'den render (CORS+şekil ✓).

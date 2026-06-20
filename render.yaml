@@ -1,0 +1,51 @@
+# fihrist — Render Blueprint (web statik + api Node) + Neon Postgres.
+# Deploy: Render → New → Blueprint → bu repo'yu seç. sync:false env'leri (DATABASE_URL,
+# MIGRATE_DATABASE_URL, API_SECRET, VITE_API_SECRET) dashboard'da doldur (bkz. DEPLOY.md).
+# Migrate BUILD'de koşar (free-tier'da preDeploy/Shell yok). Prod BOŞ başlar (seed yok).
+services:
+  # --- API (NestJS, Node web service) ---
+  - type: web
+    name: fihrist-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api build && pnpm --filter api db:migrate
+    startCommand: pnpm --filter api start:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      - key: DATABASE_URL # Neon POOLED (?sslmode=require) — uygulama
+        sync: false
+      - key: MIGRATE_DATABASE_URL # Neon DIRECT (?sslmode=require) — migration
+        sync: false
+      - key: API_SECRET # paylaşılan-secret (web ile AYNI değer)
+        sync: false
+      - key: CORS_ORIGIN # web origin (host) — kod https:// ekler
+        fromService:
+          type: web
+          name: fihrist-web
+          property: host
+
+  # --- WEB (Vite SPA, static site) ---
+  - type: web
+    name: fihrist-web
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter web build
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: VITE_REPO_MODE
+        value: api
+      - key: VITE_API_URL # api host — kod https:// ekler
+        fromService:
+          type: web
+          name: fihrist-api
+          property: host
+      - key: VITE_API_SECRET # API_SECRET ile AYNI değer
+        sync: false
+    routes:
+      - type: rewrite # SPA: tüm yollar index.html'e
+        source: /*
+        destination: /index.html
