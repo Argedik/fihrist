@@ -1,14 +1,7 @@
-// State makinesi — design/fihrist.dc.html state (satır 336-340) + handler'ları (449-541) BİREBİR.
-// Saf: yan etki yok (timer/toast/clipboard useFihrist'te). Closure yerine intent (serileştirilebilir).
+// State makinesi — design state + handler'ları. Saf delta-uygula (write-swap FAZ 5):
+// repo op'ları useFihrist'te await edilir; reducer dönen entity/delta'yı state'e uygular.
 
-import {
-  addGroup,
-  deleteContact,
-  deleteGroup,
-  renameGroup,
-  restoreContact,
-  saveContact,
-} from '../../application/use-cases'
+import { addGroup, deleteGroup, renameGroup, restoreContact } from '../../application/use-cases'
 import { letterOf } from '../../domain/collation'
 import { firstPresentLetter } from '../../domain/contacts'
 import type { Contact, DraftContact, DraftErrors, PhoneLabel } from '../../domain/types'
@@ -16,6 +9,7 @@ import { VIRTUAL_ALL } from '../../domain/types'
 
 export type Mode = 'contacts' | 'groups'
 export type Theme = 'day' | 'night'
+export type Phase = 'loading' | 'ready' | 'error'
 
 export type UndoIntent = { kind: 'restore-contact'; index: number; contact: Contact }
 export type ConfirmIntent =
@@ -40,6 +34,7 @@ export interface GroupDialogState {
 }
 
 export interface State {
+  phase: Phase
   mode: Mode
   theme: Theme
   query: string
@@ -58,6 +53,7 @@ export interface State {
 }
 
 export const initialState: State = {
+  phase: 'loading',
   mode: 'contacts',
   theme: 'day',
   query: '',
@@ -77,6 +73,8 @@ export const initialState: State = {
 
 export type Action =
   | { type: 'HYDRATE'; contacts: Contact[]; groups: string[] }
+  | { type: 'LOAD_START' }
+  | { type: 'LOAD_ERROR' }
   | { type: 'SET_WIDE'; isWide: boolean }
   | { type: 'TOGGLE_THEME' }
   | { type: 'TOGGLE_MODE' }
@@ -96,29 +94,39 @@ export type Action =
   | { type: 'ADD_PHONE' }
   | { type: 'REMOVE_PHONE'; index: number }
   | { type: 'TOGGLE_DRAFT_GROUP'; group: string }
-  | { type: 'SAVE_FORM' }
+  | { type: 'CONTACT_CREATED'; contact: Contact }
+  | { type: 'CONTACT_UPDATED'; contact: Contact }
+  | { type: 'CONTACT_REMOVED'; id: number }
+  | { type: 'CONTACT_RESTORED'; contact: Contact; index: number }
   | { type: 'ASK_DELETE' }
-  | { type: 'CONFIRM' }
   | { type: 'CLOSE_CONFIRM' }
   | { type: 'OPEN_NEW_GROUP' }
   | { type: 'OPEN_RENAME'; group: string }
   | { type: 'SET_GROUP_DIALOG_VALUE'; value: string }
   | { type: 'CLOSE_GROUP_DIALOG' }
-  | { type: 'SAVE_GROUP_DIALOG' }
+  | { type: 'GROUP_ADDED'; name: string }
+  | { type: 'GROUP_RENAMED'; oldName: string; newName: string }
+  | { type: 'GROUP_DELETED'; name: string }
   | { type: 'ASK_DELETE_GROUP'; group: string }
   | { type: 'SHOW_TOAST'; msg: string; undo?: UndoIntent }
   | { type: 'HIDE_TOAST' }
-  | { type: 'UNDO' }
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'HYDRATE':
       return {
         ...state,
+        phase: 'ready',
         contacts: action.contacts,
         groups: action.groups,
         activeLetter: firstPresentLetter(action.contacts, state.activeGroup),
       }
+
+    case 'LOAD_START':
+      return { ...state, phase: 'loading' }
+
+    case 'LOAD_ERROR':
+      return { ...state, phase: 'error' }
 
     case 'SET_WIDE':
       return state.isWide === action.isWide ? state : { ...state, isWide: action.isWide }
@@ -235,21 +243,42 @@ export function reducer(state: State, action: Action): State {
       }
     }
 
-    case 'SAVE_FORM': {
-      if (!state.draft) return state
-      const isNew = state.draft.id == null
-      const { contacts, contact } = saveContact(state.contacts, state.draft)
-      const base: State = {
+    // --- write-swap delta-uygula (entity repo'dan await edilip geldi) ---
+    case 'CONTACT_CREATED':
+      return {
         ...state,
-        contacts,
+        contacts: [...state.contacts, action.contact],
         draft: null,
         draftErrors: {},
-        selectedId: contact.id,
+        selectedId: action.contact.id,
+        activeLetter: letterOf(action.contact),
+        query: '',
+        mode: 'contacts',
       }
-      return isNew
-        ? { ...base, activeLetter: letterOf(contact), query: '', mode: 'contacts' }
-        : base
-    }
+
+    case 'CONTACT_UPDATED':
+      return {
+        ...state,
+        contacts: state.contacts.map((c) => (c.id === action.contact.id ? action.contact : c)),
+        draft: null,
+        draftErrors: {},
+        selectedId: action.contact.id,
+      }
+
+    case 'CONTACT_REMOVED':
+      return {
+        ...state,
+        contacts: state.contacts.filter((c) => c.id !== action.id),
+        confirm: null,
+        selectedId: null,
+      }
+
+    case 'CONTACT_RESTORED':
+      return {
+        ...state,
+        contacts: restoreContact(state.contacts, action.index, action.contact),
+        toast: null,
+      }
 
     case 'ASK_DELETE': {
       const c = state.contacts.find((x) => x.id === state.selectedId)
@@ -264,17 +293,6 @@ export function reducer(state: State, action: Action): State {
           intent: { kind: 'delete-contact', id: c.id },
         },
       }
-    }
-
-    case 'CONFIRM': {
-      const cf = state.confirm
-      if (!cf) return state
-      if (cf.intent.kind === 'delete-contact') {
-        const { contacts } = deleteContact(state.contacts, cf.intent.id)
-        return { ...state, contacts, confirm: null, selectedId: null }
-      }
-      const r = deleteGroup(state.contacts, state.groups, state.activeGroup, cf.intent.name)
-      return { ...state, ...r, confirm: null }
     }
 
     case 'CLOSE_CONFIRM':
@@ -297,16 +315,23 @@ export function reducer(state: State, action: Action): State {
     case 'CLOSE_GROUP_DIALOG':
       return { ...state, groupDialog: null }
 
-    case 'SAVE_GROUP_DIALOG': {
-      const gd = state.groupDialog
-      if (!gd) return state
-      const v = gd.value.trim()
-      if (!v) return { ...state, groupDialog: null }
-      if (gd.mode === 'new') {
-        return { ...state, groups: addGroup(state.groups, v), groupDialog: null }
-      }
-      const r = renameGroup(state.contacts, state.groups, state.activeGroup, gd.original ?? '', v)
+    case 'GROUP_ADDED':
+      return { ...state, groups: addGroup(state.groups, action.name), groupDialog: null }
+
+    case 'GROUP_RENAMED': {
+      const r = renameGroup(
+        state.contacts,
+        state.groups,
+        state.activeGroup,
+        action.oldName,
+        action.newName,
+      )
       return { ...state, ...r, groupDialog: null }
+    }
+
+    case 'GROUP_DELETED': {
+      const r = deleteGroup(state.contacts, state.groups, state.activeGroup, action.name)
+      return { ...state, ...r, confirm: null }
     }
 
     case 'ASK_DELETE_GROUP':
@@ -326,18 +351,6 @@ export function reducer(state: State, action: Action): State {
 
     case 'HIDE_TOAST':
       return { ...state, toast: null }
-
-    case 'UNDO': {
-      const undo = state.toast?.undo
-      if (undo?.kind === 'restore-contact') {
-        return {
-          ...state,
-          contacts: restoreContact(state.contacts, undo.index, undo.contact),
-          toast: null,
-        }
-      }
-      return state
-    }
 
     default:
       return state

@@ -56,6 +56,7 @@ export function DetailCard() {
         />
         <button
           type="button"
+          aria-label="Kapat"
           onClick={actions.closeDetail}
           style={{
             position: 'absolute',

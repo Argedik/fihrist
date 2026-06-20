@@ -1,7 +1,7 @@
-// Ana hook — reducer + repository (load/persist) + timer'lar (turning 175ms, toast 3600ms)
-// + ResizeObserver (820px) + actions + memoized vals. Yan etkiler burada (reducer saf kalır).
+// Ana hook — reducer + repository (load + granüler mutasyonlar) + timer'lar + ResizeObserver (820px)
+// + Escape + actions + memoized vals. Mutasyonlar await-then-apply (write-swap FAZ 5); reducer saf.
 
-import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { COVER } from '../../config'
 import { validateDraft } from '../../domain/contacts'
 import { createRepository } from '../../infrastructure/repository-factory'
@@ -43,6 +43,7 @@ export interface Actions {
   call: (number: string) => void
   copy: (text: string, msg: string) => void
   undo: () => void
+  retry: () => void
 }
 
 export interface FihristStore {
@@ -55,46 +56,44 @@ export interface FihristStore {
 
 export function useFihrist(): FihristStore {
   const [state, dispatch] = useReducer(reducer, initialState)
+  const [reloadNonce, setReloadNonce] = useState(0)
 
   const deskRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const turnRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const toastRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const hydrated = useRef(false)
 
-  // mount: veriyi yükle (boşsa seed) → HYDRATE (satır 376-379)
+  // mount/retry: veriyi yükle (boşsa seed) → HYDRATE; hata → error fazı
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadNonce retry tetikleyicisi (gövdede okunmaz, kasıtlı)
   useEffect(() => {
     let alive = true
-    repo.load().then((data) => {
-      if (!alive) return
-      hydrated.current = true
-      dispatch({ type: 'HYDRATE', contacts: data.contacts, groups: data.groups })
-    })
+    repo
+      .load()
+      .then((data) => {
+        if (alive) dispatch({ type: 'HYDRATE', contacts: data.contacts, groups: data.groups })
+      })
+      .catch(() => {
+        if (alive) dispatch({ type: 'LOAD_ERROR' })
+      })
     return () => {
       alive = false
     }
-  }, [])
+  }, [reloadNonce])
 
-  // veri değişince kalıcılaştır — yalnız HYDRATE sonrası (boş başlangıç durumu yazılmaz; StrictMode güvenli)
-  useEffect(() => {
-    if (!hydrated.current) return
-    void repo.persist({ contacts: state.contacts, groups: state.groups })
-  }, [state.contacts, state.groups])
-
-  // 820px responsive — desk genişliğini gözle (satır 380-388)
+  // 820px responsive — desk genişliğini gözle (phase→ready'de desk mount olunca kurulur)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: state.phase desk mount tetikleyicisi (kasıtlı)
   useEffect(() => {
     const el = deskRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver((entries) => {
-      const w = entries[0].contentRect.width
-      dispatch({ type: 'SET_WIDE', isWide: w >= 820 })
+      dispatch({ type: 'SET_WIDE', isWide: entries[0].contentRect.width >= 820 })
     })
     ro.observe(el)
     dispatch({ type: 'SET_WIDE', isWide: el.clientWidth >= 820 })
     return () => ro.disconnect()
-  }, [])
+  }, [state.phase])
 
-  // timer temizliği (satır 390)
+  // timer temizliği
   useEffect(
     () => () => {
       clearTimeout(turnRef.current)
@@ -102,6 +101,19 @@ export function useFihrist(): FihristStore {
     },
     [],
   )
+
+  // a11y: Escape → en üstteki overlay'i kapat
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (state.groupDialog) dispatch({ type: 'CLOSE_GROUP_DIALOG' })
+      else if (state.confirm) dispatch({ type: 'CLOSE_CONFIRM' })
+      else if (state.draft) dispatch({ type: 'CANCEL_FORM' })
+      else if (state.selectedId != null) dispatch({ type: 'CLOSE_DETAIL' })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [state.groupDialog, state.confirm, state.draft, state.selectedId])
 
   const showToast = (msg: string, undo?: UndoIntent) => {
     clearTimeout(toastRef.current)
@@ -140,7 +152,8 @@ export function useFihrist(): FihristStore {
     addPhone: () => dispatch({ type: 'ADD_PHONE' }),
     removePhone: (index) => dispatch({ type: 'REMOVE_PHONE', index }),
     toggleDraftGroup: (g) => dispatch({ type: 'TOGGLE_DRAFT_GROUP', group: g }),
-    saveForm: () => {
+
+    saveForm: async () => {
       const d = state.draft
       if (!d) return
       const errors = validateDraft(d)
@@ -148,32 +161,53 @@ export function useFihrist(): FihristStore {
         dispatch({ type: 'SET_DRAFT_ERRORS', errors })
         return
       }
-      const isNew = d.id == null
-      dispatch({ type: 'SAVE_FORM' })
-      showToast(isNew ? 'Kayıt eklendi' : 'Kaydedildi')
-    },
-    askDelete: () => dispatch({ type: 'ASK_DELETE' }),
-    confirmAction: () => {
-      const cf = state.confirm
-      if (!cf) return
-      if (cf.intent.kind === 'delete-contact') {
-        const id = cf.intent.id
-        const index = state.contacts.findIndex((c) => c.id === id)
-        const removed = index >= 0 ? state.contacts[index] : null
-        dispatch({ type: 'CONFIRM' })
-        if (removed)
-          showToast('Kayıt silindi', { kind: 'restore-contact', index, contact: removed })
-      } else {
-        dispatch({ type: 'CONFIRM' })
-        showToast('Grup silindi')
+      try {
+        if (d.id == null) {
+          const c = await repo.createContact(d)
+          dispatch({ type: 'CONTACT_CREATED', contact: c })
+          showToast('Kayıt eklendi')
+        } else {
+          const c = await repo.updateContact(d.id, d)
+          dispatch({ type: 'CONTACT_UPDATED', contact: c })
+          showToast('Kaydedildi')
+        }
+      } catch {
+        showToast('İşlem başarısız')
       }
     },
+
+    askDelete: () => dispatch({ type: 'ASK_DELETE' }),
+
+    confirmAction: async () => {
+      const cf = state.confirm
+      if (!cf) return
+      try {
+        if (cf.intent.kind === 'delete-contact') {
+          const id = cf.intent.id
+          const index = state.contacts.findIndex((c) => c.id === id)
+          const removed = index >= 0 ? state.contacts[index] : null
+          await repo.deleteContact(id)
+          dispatch({ type: 'CONTACT_REMOVED', id })
+          if (removed)
+            showToast('Kayıt silindi', { kind: 'restore-contact', index, contact: removed })
+        } else {
+          await repo.deleteGroup(cf.intent.name)
+          dispatch({ type: 'GROUP_DELETED', name: cf.intent.name })
+          showToast('Grup silindi')
+        }
+      } catch {
+        dispatch({ type: 'CLOSE_CONFIRM' })
+        showToast('İşlem başarısız')
+      }
+    },
+
     closeConfirm: () => dispatch({ type: 'CLOSE_CONFIRM' }),
     openNewGroup: () => dispatch({ type: 'OPEN_NEW_GROUP' }),
     openRename: (g) => dispatch({ type: 'OPEN_RENAME', group: g }),
     onGroupDialogInput: (v) => dispatch({ type: 'SET_GROUP_DIALOG_VALUE', value: v }),
     closeGroupDialog: () => dispatch({ type: 'CLOSE_GROUP_DIALOG' }),
-    saveGroupDialog: () => {
+
+    saveGroupDialog: async () => {
       const gd = state.groupDialog
       if (!gd) return
       const v = gd.value.trim()
@@ -181,10 +215,22 @@ export function useFihrist(): FihristStore {
         dispatch({ type: 'CLOSE_GROUP_DIALOG' })
         return
       }
-      const isNew = gd.mode === 'new'
-      dispatch({ type: 'SAVE_GROUP_DIALOG' })
-      showToast(isNew ? 'Grup eklendi' : 'Grup yeniden adlandırıldı')
+      try {
+        if (gd.mode === 'new') {
+          await repo.addGroup(v)
+          dispatch({ type: 'GROUP_ADDED', name: v })
+          showToast('Grup eklendi')
+        } else {
+          await repo.renameGroup(gd.original ?? '', v)
+          dispatch({ type: 'GROUP_RENAMED', oldName: gd.original ?? '', newName: v })
+          showToast('Grup yeniden adlandırıldı')
+        }
+      } catch {
+        dispatch({ type: 'CLOSE_GROUP_DIALOG' })
+        showToast('İşlem başarısız')
+      }
     },
+
     askDeleteGroup: (g) => dispatch({ type: 'ASK_DELETE_GROUP', group: g }),
     call: (number) => showToast(`Aranıyor: ${number}`),
     copy: (text, msg) => {
@@ -195,9 +241,25 @@ export function useFihrist(): FihristStore {
       }
       showToast(msg)
     },
-    undo: () => {
+
+    undo: async () => {
       clearTimeout(toastRef.current)
-      dispatch({ type: 'UNDO' })
+      const undo = state.toast?.undo
+      if (undo?.kind !== 'restore-contact') {
+        dispatch({ type: 'HIDE_TOAST' })
+        return
+      }
+      try {
+        const c = await repo.restoreContact(undo.contact)
+        dispatch({ type: 'CONTACT_RESTORED', contact: c, index: undo.index })
+      } catch {
+        showToast('Geri alınamadı')
+      }
+    },
+
+    retry: () => {
+      dispatch({ type: 'LOAD_START' })
+      setReloadNonce((n) => n + 1)
     },
   }
 

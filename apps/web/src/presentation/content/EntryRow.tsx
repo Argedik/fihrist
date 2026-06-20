@@ -1,5 +1,6 @@
 // Dotted-leader kişi satırı — design satır 129-134 (letter) / 149-154 (search). Tek fark: sol padding.
 
+import { onActivate } from '../a11y'
 import { parseStyle } from '../parse-style'
 import { useStore } from '../store/context'
 import type { EntryVM } from '../store/vals'
@@ -8,7 +9,11 @@ export function EntryRow({ entry, leftPad }: { entry: EntryVM; leftPad: string }
   const { actions } = useStore()
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={`${entry.name} — detay`}
       onClick={() => actions.openDetail(entry.id)}
+      onKeyDown={onActivate(() => actions.openDetail(entry.id))}
       style={{
         position: 'relative',
         height: '46px',

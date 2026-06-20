@@ -47,6 +47,8 @@ export function GroupDialog() {
           {title}
         </div>
         <input
+          // biome-ignore lint/a11y/noAutofocus: diyalog açılışında girişe odak (a11y/UX)
+          autoFocus
           value={gd.value}
           onChange={(e) => actions.onGroupDialogInput(e.target.value)}
           placeholder="Grup adı"
