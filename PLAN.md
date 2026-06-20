@@ -6,10 +6,11 @@
 
 ## ▶ DURUM & SONRAKİ ADIM  _(resume çapası — her oturum BURAYI önce oku)_
 
-- **Mevcut faz:** `FAZ 0 — Plan & Scaffold` · alt-adım: plan yazıldı, scaffold başlamadı
-- **Son güncelleme:** 2026-06-19
-- **Sıradaki tek eylem:** `FAZ 1 — packages/contracts` → OpenAPI sözleşmesini (`Contact`/`Group` + REST) yaz, sonra domain katmanını üret. (Bkz. §7 Faz Checklist)
-- **Bloke eden:** yok. (Faz 4 öncesi git/repo ön-koşulu var — bkz. §7 FAZ 4 notu.)
+- **Mevcut faz:** `FAZ 2 — apps/web` ✅ BİTTİ (+ FAZ 0 iskelet/tooling ✅, FAZ 1 domain referansı apps/web içinde ✅). Stack D5'ten saptı → Vite+React+TS+Tailwind v4+TanStack Router (SPA); gerekçe README/plan.
+- **Son güncelleme:** 2026-06-20
+- **Sıradaki tek eylem:** `FAZ 1 — packages/contracts` (OpenAPI spec + orval/openapi-gen pipeline) **veya** `FAZ 3 — apps/api` (NestJS+Drizzle+Neon). Domain zaten apps/web'de referans olarak var; contracts ile paylaşıma çıkarılacak.
+- **Bloke eden:** yok. (Faz 4 öncesi git/repo ön-koşulu kısmen tamam: repo+remote var; install.sh + registry repo/harnessSha kaldı — bkz. §7 FAZ 4 notu.)
+- **apps/web doğrulama:** `pnpm --filter web dev` (localhost:5173) · `pnpm --filter web build` temiz · `pnpm --filter web test:e2e` = 13/13 geçti (§9 davranış). Görsel birebir: §6 + kullanıcı yargısı (orijinal render edilemez — support.js yok).
 
 **Nasıl devam edilir (yeni oturum için):**
 1. Bu bloğu + §2 Kararlar Günlüğü'nü oku (kapsam ve kalıcılık kararları orada — yeniden sorma).
@@ -206,22 +207,22 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 ### FAZ 0 — Plan & Scaffold
 - [x] Tasarım Claude Design'dan içe aktarıldı, `design/fihrist.dc.html` kaydedildi
 - [x] PLAN.md yazıldı (bu dosya)
-- [ ] Monorepo iskeleti: kök `package.json` (pnpm workspace) + `apps/` `packages/` klasörleri
-- [ ] Ortak araçlar: TypeScript config, lint/format (Biome veya ESLint+Prettier)
+- [x] Monorepo iskeleti: kök `package.json` (pnpm workspace) + `apps/` `packages/` klasörleri
+- [x] Ortak araçlar: TypeScript config (`tsconfig.base.json` strict), lint/format (**Biome** seçildi)
 
 ### FAZ 1 — Contracts & Domain (paylaşılan sözleşme)
-- [ ] `packages/contracts`: OpenAPI spec (§5 endpoint'ler + şemalar)
-- [ ] Domain entity'leri (`Contact`/`Phone`/`Group`) + TR sıralama/doğrulama kuralları (§4, §6.5) — referans implementasyon
-- [ ] Client üretimi pipeline'ı (orval / openapi-gen) — komutlar tanımlı
+- [ ] `packages/contracts`: OpenAPI spec (§5 endpoint'ler + şemalar) — _ertelendi (API turu)_
+- [x] Domain entity'leri (`Contact`/`Phone`/`Group`) + TR sıralama/doğrulama kuralları (§4, §6.5) — referans implementasyon **apps/web/src/domain'de** yapıldı (contracts ile paylaşıma çıkarılacak)
+- [ ] Client üretimi pipeline'ı (orval / openapi-gen) — komutlar tanımlı — _ertelendi (API turu)_
 
-### FAZ 2 — apps/web (TanStack Start + Tailwind) · **birebir tasarım**
-- [ ] Scaffold + Tailwind + 3 font (Playfair/EB Garamond/Caveat)
-- [ ] Tema sistemi: CSS değişkenleri + gündüz/gece + kapak enum'u (§6.2)
-- [ ] Düzen: desk/book/pages/left/right + responsive 820px (§6.3, §6.4)
-- [ ] Domain/application/infrastructure (`LocalContactRepository` localStorage, seed) + `ApiContactRepository` (flag kapalı)
-- [ ] Letter/Search/Groups modları + thumb index (§6.7, §6.8)
-- [ ] 5 overlay (§6.9) + davranışlar (§6.10) + animasyonlar (§6.11)
-- [ ] §9 kabul kriterleri ✅
+### FAZ 2 — apps/web (TanStack Router + Vite + Tailwind v4 · D5'ten sapma) · **birebir tasarım** ✅
+- [x] Scaffold + Tailwind v4 + 3 font (Playfair/EB Garamond/Caveat — @fontsource self-host)
+- [x] Tema sistemi: CSS değişkenleri + gündüz/gece + kapak enum'u (§6.2; cover = `?cover=`/env/Cognac, D10)
+- [x] Düzen: desk/book/pages/left/right + responsive 820px (§6.3, §6.4)
+- [x] Domain/application/infrastructure (`LocalRepository` localStorage + 27 seed) + `ApiRepository` (flag kapalı, REPO_MODE factory)
+- [x] Letter/Search/Groups modları + thumb index (§6.7, §6.8)
+- [x] 5 overlay (§6.9) + davranışlar (§6.10) + animasyonlar (§6.11)
+- [x] §9 kabul kriterleri ✅ (Playwright 13/13 davranış; görsel §6 + kullanıcı)
 
 ### FAZ 3 — apps/api (NestJS + Drizzle + Neon)
 - [ ] Scaffold + Drizzle şema (§5) + Neon bağlantısı
@@ -247,29 +248,29 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 
 | Alan | Bileşen / Özellik | Web | Mobil |
 |---|---|---|---|
-| Tema | Gündüz/Gece toggle | ⬜ | ⬜ |
-| Tema | Kapak token desteği (4 kapak; config varsayılan Cognac, seçici YOK — D10) | ⬜ | ⬜ |
-| Tema | Token tablosu (§6.2) birebir | ⬜ | ⬜ |
-| Düzen | desk/book/fore-edge/ribbon | ⬜ | ⬜ |
-| Düzen | Sol sayfa (geniş) | ⬜ | ⬜ |
-| Düzen | Sağ sayfa + kompakt header (dar) | ⬜ | ⬜ |
-| Düzen | 820px responsive kırılım | ⬜ | ⬜ |
-| Düzen | Sayfa çevirme animasyonu (turnWrap) | ⬜ | ⬜ |
-| Çekirdek | TR sıralama + trUpper (§6.5) | ⬜ | ⬜ |
-| Liste | Letter mode + dotted-leader satır | ⬜ | ⬜ |
-| Liste | Thumb index A-Z (29 sekme, gild) | ⬜ | ⬜ |
-| Arama | Search mode (ad + telefon rakamı) | ⬜ | ⬜ |
-| Gruplar | Grup filtre ribbon/çip | ⬜ | ⬜ |
-| Gruplar | Groups mode kartları + CRUD | ⬜ | ⬜ |
-| Overlay | Detay "fiş" kartı + Ara/Kopyala | ⬜ | ⬜ |
-| Overlay | Form (ekle/düzenle) + dinamik telefon | ⬜ | ⬜ |
-| Overlay | Form doğrulama (Ad zorunlu) | ⬜ | ⬜ |
-| Overlay | Confirm diyaloğu | ⬜ | ⬜ |
-| Overlay | Group diyaloğu (yeni/rename) | ⬜ | ⬜ |
-| Overlay | Toast + Geri al | ⬜ | ⬜ |
-| Veri | LocalRepository + seed (27 kişi) | ⬜ | ⬜ |
-| Veri | ApiRepository (flag kapalı) | ⬜ | ⬜ |
-| Anim | fih-pop / fih-slip / fih-fade | ⬜ | ⬜ |
+| Tema | Gündüz/Gece toggle | ✅ | ⬜ |
+| Tema | Kapak token desteği (4 kapak; config varsayılan Cognac, seçici YOK — D10) | ✅ | ⬜ |
+| Tema | Token tablosu (§6.2) birebir | ✅ | ⬜ |
+| Düzen | desk/book/fore-edge/ribbon | ✅ | ⬜ |
+| Düzen | Sol sayfa (geniş) | ✅ | ⬜ |
+| Düzen | Sağ sayfa + kompakt header (dar) | ✅ | ⬜ |
+| Düzen | 820px responsive kırılım | ✅ | ⬜ |
+| Düzen | Sayfa çevirme animasyonu (turnWrap) | ✅ | ⬜ |
+| Çekirdek | TR sıralama + trUpper (§6.5) | ✅ | ⬜ |
+| Liste | Letter mode + dotted-leader satır | ✅ | ⬜ |
+| Liste | Thumb index A-Z (29 sekme, gild) | ✅ | ⬜ |
+| Arama | Search mode (ad + telefon rakamı) | ✅ | ⬜ |
+| Gruplar | Grup filtre ribbon/çip | ✅ | ⬜ |
+| Gruplar | Groups mode kartları + CRUD | ✅ | ⬜ |
+| Overlay | Detay "fiş" kartı + Ara/Kopyala | ✅ | ⬜ |
+| Overlay | Form (ekle/düzenle) + dinamik telefon | ✅ | ⬜ |
+| Overlay | Form doğrulama (Ad zorunlu) | ✅ | ⬜ |
+| Overlay | Confirm diyaloğu | ✅ | ⬜ |
+| Overlay | Group diyaloğu (yeni/rename) | ✅ | ⬜ |
+| Overlay | Toast + Geri al | ✅ | ⬜ |
+| Veri | LocalRepository + seed (27 kişi) | ✅ | ⬜ |
+| Veri | ApiRepository (flag kapalı) | ✅ | ⬜ |
+| Anim | fih-pop / fih-slip / fih-fade | ✅ | ⬜ |
 
 ---
 
