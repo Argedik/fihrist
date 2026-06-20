@@ -1,5 +1,6 @@
 // Thumb index (A-Z) — design satır 181-188. 29 dikey sekme; ilk 6 gild; aktif/dolu/boş stilleri vals'te.
 
+import { onActivate } from '../a11y'
 import { parseStyle } from '../parse-style'
 import { useStore } from '../store/context'
 
@@ -23,7 +24,11 @@ export function ThumbIndex() {
         <div
           key={t.letter}
           data-testid={`thumb-${t.letter}`}
+          role="button"
+          tabIndex={0}
+          aria-label={`${t.letter} harfine git`}
           onClick={() => actions.goLetter(t.letter)}
+          onKeyDown={onActivate(() => actions.goLetter(t.letter))}
           style={parseStyle(t.style)}
         >
           {t.letter}

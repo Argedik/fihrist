@@ -6,10 +6,10 @@
 
 ## ▶ DURUM & SONRAKİ ADIM  _(resume çapası — her oturum BURAYI önce oku)_
 
-- **Mevcut faz:** `FAZ 3 — apps/api` ✅ BİTTİ (+ FAZ 0 ✅, FAZ 1 domain+contracts ✅, FAZ 2 apps/web ✅). API: NestJS + Drizzle + Docker PG (pg driver → Neon-ready). Web api-modu okuma-yolu bağlı; **yazma-swap FAZ 5'te** (sunucu serial-id'leri snapshot port'unu bozar).
+- **Mevcut faz:** `FAZ 5 — Entegrasyon & Cila` ✅ BİTTİ (+ FAZ 0/1/2/3 ✅). Web↔API tam entegre: api-modu **okuma+yazma** (granüler port + server-id + await-then-apply); loading/error/retry; görünmez a11y. **Mobil (FAZ 4) İPTAL** — kullanıcı kararı 2026-06-20 (D1: 2 yüzey).
 - **Son güncelleme:** 2026-06-20
-- **Sıradaki tek eylem:** `FAZ 4 — apps/mobile` (Flutter; ön-koşul: install.sh + registry) **veya** `FAZ 5 — REPO_MODE write-swap` (web api-modu yazma: granüler port + server-id uzlaştırma). openapi.json hazır → orval/Flutter client üretimi (FAZ 1 kalan) buna bağlanır.
-- **Bloke eden:** yok. (Neon prod = deploy-zamanı DATABASE_URL; dev Docker PG ile tam çalışıyor.)
+- **Sıradaki tek eylem:** `FAZ 1 kalan` — orval (web) / openapi-gen client üretimi (`packages/contracts/openapi.json` hazır). Çekirdek v1 (web+api) tamam.
+- **Bloke eden:** yok. (Neon prod = deploy-zamanı DATABASE_URL + ?sslmode=require; dev Docker PG ile tam çalışıyor.)
 - **apps/web doğrulama:** `pnpm --filter web dev` · `build` temiz · `test:e2e` = 14/14 (§9). Görsel birebir: §6 + kullanıcı (support.js yok).
 - **apps/api doğrulama:** `pnpm --filter api db:up && db:migrate && db:seed && start` (API :3100, docs /api-docs; Docker PG :5433) · `build` temiz · `test:e2e` = 11/11 (contacts+groups CRUD, rename-propagasyon, delete-koruma) · `openapi` → packages/contracts/openapi.json (8 endpoint). Web api-modu: `VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev` → 27 kişi API'den render (CORS+şekil ✓).
 
@@ -41,7 +41,7 @@
 
 | # | Karar | Değer | Gerekçe / Kaynak |
 |---|---|---|---|
-| D1 | **Kapsam** | **Tam 3 yüzey** (apps/web + apps/mobile Flutter + apps/api NestJS+Neon + packages/contracts) | Kullanıcı kararı 2026-06-19. README + `project_divan_v2_stack` (K3 sabit yığın). |
+| D1 | **Kapsam** | **2 yüzey** (apps/web + apps/api NestJS+Neon + packages/contracts). _~~apps/mobile Flutter~~ İPTAL — kullanıcı kararı 2026-06-20: mobil gerek yok._ | Kullanıcı kararı 2026-06-19 (3 yüzey) → 2026-06-20 (mobil iptal). |
 | D2 | **Kalıcılık (v1)** | **Local-first** (web=localStorage, mobil=local DB) | Kullanıcı kararı 2026-06-19. Tasarımda kalıcılık yok; v1 ağ bağımsız çalışır. |
 | D3 | **D1+D2 uzlaşması** | Clean Architecture **repository-swap**: domain/use-case kalıcılıktan bağımsız. v1 varsayılan repo = `LocalRepository`. `ApiRepository` (NestJS'e bağlanır) kodlanır + flag'le kapalı gelir. apps/api + Neon **scaffold + şema + endpoint** olarak kurulur ve çalışır; frontend'ler v1'de local repo'ya bakar. "Backend'e geç" = adapter değiştir. | D1 "tüm yüzeyler kurulsun" + D2 "v1 local" ancak böyle aynı anda sağlanır. AI uzlaşması (Clean Arch zaten K4 zorunlu). _Kullanıcı isterse v1'i doğrudan API'ye bağlamak D2'yi değiştirir._ |
 | D4 | **Auth** | Yok | `project_fihrist_intake_state` + tasarımda login yok. |
@@ -59,9 +59,9 @@
 ```
 fihrist/
 ├── apps/
-│   ├── web/         # TanStack Start + Tailwind (Clean Arch: presentation)
-│   ├── mobile/      # Flutter (Clean Arch)
-│   └── api/         # NestJS + Drizzle + Neon (Clean Arch)
+│   ├── web/         # TanStack Router + Vite + Tailwind v4 (SPA, Clean Arch)
+│   └── api/         # NestJS + Drizzle + Postgres/Neon (Clean Arch)
+│                    # (apps/mobile İPTAL — kullanıcı 2026-06-20)
 ├── packages/
 │   └── contracts/   # OpenAPI spec + üretilen client'lar (orval/openapi-gen)
 ├── design/
@@ -230,16 +230,13 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 - [x] Contracts'ı uygulayan controller/service/repository (Clean Arch) + mapper (grup adı↔id) + `openapi.json`
 - [x] Çalışır + seed (27); **HTTP e2e 11/11** (CRUD + rename-propagasyon + delete-koruma); web api-modu **okuma-yolu** smoke ✅ — _yazma-swap (flag açık tam senaryo) → FAZ 5 (sunucu serial-id'leri snapshot port'unu bozar)_
 
-### FAZ 4 — apps/mobile (Flutter) · **birebir tasarım**
-> **Ön-koşul (Faz 4 öncesi, Divan kuralı):** `gh repo create fihrist` + `git init` + `install.sh --repo ~/Masaüstü/amel-tech/fihrist` + registry'de repo/harnessSha güncelle. (`project_fihrist_intake_state`)
-- [ ] Scaffold + Clean Arch + local DB repo (v1)
-- [ ] Tasarımın Flutter portu: tema/kapak, responsive 820px, TR sıralama, modlar, thumb index, 5 overlay
-- [ ] §9 kabul kriterleri (mobil)
+### FAZ 4 — apps/mobile (Flutter) · ❌ **İPTAL** (kullanıcı kararı 2026-06-20: mobil gerek yok)
+> Mobil yüzey kapsamdan çıkarıldı; FAZ 5 numarası korundu (gap kasıtlı).
 
-### FAZ 5 — Entegrasyon & Cila
-- [ ] `REPO_MODE` swap (local↔api) tüm yüzeylerde test
-- [ ] Erişilebilirlik (dokunma ≥44px, kontrast AA), boş/yükleniyor/hata durumları
-- [ ] README güncelle, sürüm etiketle
+### FAZ 5 — Entegrasyon & Cila ✅
+- [x] `REPO_MODE` write-swap: web api-modu **yazma** (granüler port + server-id uzlaştırma + await-then-apply); local-modu birebir korundu (14/14 e2e regresyon)
+- [x] Görünmez a11y (aria-label + klavye Enter/Space + Escape + autofocus) + loading/error/retry durumları — _görsel ≥44px/AA D8 birebir'i bozacağından YAPILMADI (kullanıcı kararı)_
+- [x] README güncellendi; sürüm `v0.1.0` (web+api v1)
 
 ---
 
@@ -247,7 +244,9 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 
 > `Web`/`Mobil` hücreleri o yüzeydeki durumu gösterir: `⬜` yapılmadı · `🔨` devam · `✅` bitti. Kapsam = tasarımdaki HER parça.
 
-| Alan | Bileşen / Özellik | Web | Mobil |
+> **Mobil sütunu İPTAL** (mobil kaldırıldı 2026-06-20). Web tüm satırlar ✅.
+
+| Alan | Bileşen / Özellik | Web | ~~Mobil~~ |
 |---|---|---|---|
 | Tema | Gündüz/Gece toggle | ✅ | ⬜ |
 | Tema | Kapak token desteği (4 kapak; config varsayılan Cognac, seçici YOK — D10) | ✅ | ⬜ |

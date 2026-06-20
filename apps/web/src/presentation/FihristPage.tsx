@@ -7,12 +7,16 @@ import { GroupDialog } from './overlays/GroupDialog'
 import { Toast } from './overlays/Toast'
 import { LeftPage } from './pages/LeftPage'
 import { RightPage } from './pages/RightPage'
+import { StatusView } from './StatusView'
 import { StoreContext } from './store/context'
 import { useFihrist } from './store/useFihrist'
 
 export function FihristPage() {
   const store = useFihrist()
   const { vals, state, deskRef } = store
+
+  if (state.phase === 'loading') return <StatusView kind="loading" />
+  if (state.phase === 'error') return <StatusView kind="error" onRetry={store.actions.retry} />
 
   return (
     <StoreContext.Provider value={store}>

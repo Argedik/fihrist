@@ -6,8 +6,7 @@ Divan otonom geliştirme sistemi tarafından yönetilen proje (oluşturuldu: 202
   - `pg` sürücüsü + tek `DATABASE_URL` → **Docker PG (dev) / Neon (prod)**; Neon-özel driver yok (PLAN.md A1).
 - **apps/web** — TanStack Router + Vite + React + TS + Tailwind v4 (SPA, Clean Arch) · ✅ v1 çalışır
   - D5 "TanStack Start" tan saptı: app local-first/localStorage/tek-ekran → SSR çelişir; SPA alt kümesi seçildi (bkz. PLAN.md K1).
-- **apps/mobile** — Flutter (Clean Arch) · _planlandı (FAZ 4)_
-- **packages/contracts** — `openapi.json` (apps/api'den code-first) + üretilen client'lar · ✅ spec hazır (orval/Flutter FAZ 1 kalan)
+- **packages/contracts** — `openapi.json` (apps/api'den code-first) + üretilen client'lar · ✅ spec hazır (orval FAZ 1 kalan)
 - **local_docs/** — task takibi (K5)
 
 Auth: **no** · Mimari: Clean Architecture (K4).
@@ -37,10 +36,14 @@ pnpm --filter api openapi      # packages/contracts/openapi.json üret
 
 `.env` (örnek `.env.example`): `DATABASE_URL` (Docker `:5433` / prod Neon **pooled**), `PORT=3100`, `CORS_ORIGIN`.
 
-### Web'i API'ye bağlama (okuma-yolu, FAZ 3)
+### Web'i API'ye bağlama (okuma + yazma, FAZ 5)
 
 ```bash
 VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev
 ```
 
-api-modu FAZ 3'te **salt-okunur** (web API'den yükler). Yazma-swap → FAZ 5.
+api-modu **tam CRUD** (FAZ 5 write-swap): web değişiklikleri API'ye (Postgres) yazılır; reload sonrası kalıcı. `REPO_MODE=local` (varsayılan) = localStorage. Aynı use-case'ler/UI, adapter farkı (D3).
+
+---
+
+Sürüm: **v0.1.0** (web + api v1). Mobil yüzey kapsamdan çıkarıldı (2026-06-20). Sıradaki: orval/openapi-gen client (FAZ 1 kalan).

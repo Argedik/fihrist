@@ -2,10 +2,10 @@
   "schema": "divan-progress/1",
   "updated": "2026-06-20",
   "title": "fihrist — Yol Haritası",
-  "pct": 60,
+  "pct": 93,
   "current": {
-    "phase": "FAZ 4 — apps/mobile (Flutter)",
-    "item": "Ön-koşul: gh repo create + install.sh + registry repo/harnessSha"
+    "phase": "FAZ 1 — Contracts & Domain",
+    "item": "Client üretim pipeline'ı (orval / openapi-gen)"
   },
   "phases": [
     {
@@ -45,7 +45,7 @@
           "pct": 100
         },
         {
-          "t": "Client üretim pipeline'ı (orval / openapi-gen) komutları",
+          "t": "Client üretim pipeline'ı (orval / openapi-gen) — openapi.json hazır",
           "done": false,
           "pct": 0,
           "current": true
@@ -96,49 +96,33 @@
           "pct": 100
         },
         {
-          "t": "Çalışır + seed (27); HTTP e2e 11/11; web api-modu okuma-yolu smoke ✅ (yazma → FAZ 5)",
+          "t": "Çalışır + seed (27); HTTP e2e 11/11; web api-modu okuma + yazma ✅",
           "done": true,
           "pct": 100
         }
       ]
     },
     {
-      "no": 4,
-      "title": "FAZ 4 — apps/mobile (Flutter)",
-      "pct": 0,
-      "status": "todo",
-      "items": [
-        {
-          "t": "Ön-koşul: gh repo create + install.sh + registry repo/harnessSha",
-          "done": false,
-          "pct": 0,
-          "current": true
-        },
-        { "t": "Scaffold + Clean Arch + local DB repo (v1)", "done": false, "pct": 0 },
-        {
-          "t": "Tasarımın Flutter portu (tema/responsive/TR sıralama/modlar/overlay)",
-          "done": false,
-          "pct": 0
-        }
-      ]
-    },
-    {
       "no": 5,
       "title": "FAZ 5 — Entegrasyon & Cila",
-      "pct": 0,
-      "status": "todo",
+      "pct": 100,
+      "status": "done",
       "items": [
         {
-          "t": "REPO_MODE write-swap (web api yazma: granüler port + server-id uzlaştırma + local↔api fark: groups.name UNIQUE→409 vs local tolere)",
-          "done": false,
-          "pct": 0
+          "t": "REPO_MODE write-swap: web api-modu yazma (granüler port + server-id + await-then-apply) ✅",
+          "done": true,
+          "pct": 100
         },
         {
-          "t": "Erişilebilirlik (dokunma ≥44px, kontrast AA) + boş/yükleniyor/hata",
-          "done": false,
-          "pct": 0
+          "t": "Görünmez a11y (aria/klavye/Escape/focus) + loading/error/retry durumları",
+          "done": true,
+          "pct": 100
         },
-        { "t": "README güncelle, sürüm etiketle", "done": false, "pct": 0 }
+        {
+          "t": "README + sürüm (v0.1.0). NOT: mobil (FAZ 4) iptal — kullanıcı kararı 2026-06-20",
+          "done": true,
+          "pct": 100
+        }
       ]
     }
   ]

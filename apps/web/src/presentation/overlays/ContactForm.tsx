@@ -66,6 +66,7 @@ export function ContactForm() {
           </div>
           <button
             type="button"
+            aria-label="Kapat"
             onClick={actions.cancelForm}
             style={{
               border: 'none',
@@ -82,6 +83,8 @@ export function ContactForm() {
 
         <div style={{ ...labelStyle, marginBottom: '2px' }}>Ad *</div>
         <input
+          // biome-ignore lint/a11y/noAutofocus: form açılışında ada odak (a11y/UX)
+          autoFocus
           value={f.ad}
           onChange={(e) => actions.onAd(e.target.value)}
           placeholder="Ad"
@@ -165,6 +168,7 @@ export function ContactForm() {
             {row.canRemove && (
               <button
                 type="button"
+                aria-label="Telefonu sil"
                 onClick={() => actions.removePhone(i)}
                 style={{
                   border: '1px solid var(--rule)',

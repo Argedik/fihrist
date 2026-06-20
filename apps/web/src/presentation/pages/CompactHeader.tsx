@@ -113,6 +113,7 @@ export function CompactHeader() {
         {vals.hasQuery && (
           <button
             type="button"
+            aria-label="Aramayı temizle"
             onClick={actions.clearSearch}
             style={{
               border: 'none',
