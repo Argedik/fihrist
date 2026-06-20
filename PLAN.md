@@ -6,9 +6,9 @@
 
 ## ▶ DURUM & SONRAKİ ADIM  _(resume çapası — her oturum BURAYI önce oku)_
 
-- **Mevcut faz:** `FAZ 5 — Entegrasyon & Cila` ✅ BİTTİ (+ FAZ 0/1/2/3 ✅). Web↔API tam entegre: api-modu **okuma+yazma** (granüler port + server-id + await-then-apply); loading/error/retry; görünmez a11y. **Mobil (FAZ 4) İPTAL** — kullanıcı kararı 2026-06-20 (D1: 2 yüzey).
+- **Mevcut faz:** **TAMAMLANDI** ✅ (FAZ 0/1/2/3/5 hepsi bitti; FAZ 4 mobil İPTAL). **v0.1.1** — web (birebir tasarım) + api (NestJS+Drizzle+Postgres) + contracts (orval client) tam entegre; local↔api CRUD.
 - **Son güncelleme:** 2026-06-20
-- **Sıradaki tek eylem:** `FAZ 1 kalan` — orval (web) / openapi-gen client üretimi (`packages/contracts/openapi.json` hazır). Çekirdek v1 (web+api) tamam.
+- **Sıradaki tek eylem:** yok (çekirdek v1 tamam). Olası genişleme: Neon prod provizyon, openapi-gen ek client'lar, görsel a11y (D8-ötesi).
 - **Bloke eden:** yok. (Neon prod = deploy-zamanı DATABASE_URL + ?sslmode=require; dev Docker PG ile tam çalışıyor.)
 - **apps/web doğrulama:** `pnpm --filter web dev` · `build` temiz · `test:e2e` = 14/14 (§9). Görsel birebir: §6 + kullanıcı (support.js yok).
 - **apps/api doğrulama:** `pnpm --filter api db:up && db:migrate && db:seed && start` (API :3100, docs /api-docs; Docker PG :5433) · `build` temiz · `test:e2e` = 11/11 (contacts+groups CRUD, rename-propagasyon, delete-koruma) · `openapi` → packages/contracts/openapi.json (8 endpoint). Web api-modu: `VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev` → 27 kişi API'den render (CORS+şekil ✓).
@@ -214,7 +214,7 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 ### FAZ 1 — Contracts & Domain (paylaşılan sözleşme)
 - [x] `packages/contracts`: OpenAPI spec (§5 endpoint'ler + şemalar) — **code-first** apps/api'den üretildi (`openapi.json`, 8 endpoint + 8 şema)
 - [x] Domain entity'leri (`Contact`/`Phone`/`Group`) + TR sıralama/doğrulama kuralları (§4, §6.5) — referans implementasyon **apps/web/src/domain'de** yapıldı (contracts ile paylaşıma çıkarılacak)
-- [ ] Client üretimi pipeline'ı (orval / openapi-gen) — komutlar tanımlı — _ertelendi (orval web / openapi-gen Flutter; openapi.json hazır)_
+- [x] Client üretimi pipeline'ı: **orval** (`apps/web/orval.config.ts` → `gen:api`) openapi.json'dan web fetch client + model'leri üretir (`apps/web/src/infrastructure/generated/`, git-tracked, biome-ignore). `ApiRepository` üretilen **model tiplerini** kullanır (drift-tespiti); fetch elle kalır (port-adapter + grup ad→id orkestrasyonu). _Client'lar web-local (D5 "contracts=spec evi; app'ler client'ını ondan üretir" okuması); mobil openapi-gen iptal._
 
 ### FAZ 2 — apps/web (TanStack Router + Vite + Tailwind v4 · D5'ten sapma) · **birebir tasarım** ✅
 - [x] Scaffold + Tailwind v4 + 3 font (Playfair/EB Garamond/Caveat — @fontsource self-host)

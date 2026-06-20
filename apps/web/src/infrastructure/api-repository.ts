@@ -1,18 +1,23 @@
 // ApiRepository (D3) — REPO_MODE=api. Granüler REST (FAZ 5: okuma + yazma).
+// Tipler orval-üretilen MODEL'lerden (contract-first drift-tespiti): API sözleşmesi değişip
+// `pnpm --filter web gen:api` çalışınca tip uyumsuzluğu BURADA derleme hatası verir.
+// (Üretilen client FONKSİYONLARI değil; repository port-adapter olarak fetch'i + grup ad→id'yi kendi orkestre eder.)
 
 import type { DataRepository, SnapshotData } from '../application/ports'
 import { API_URL } from '../config'
 import type { Contact, DraftContact } from '../domain/types'
-
-interface ApiGroup {
-  id: number
-  name: string
-}
+import type {
+  ContactDto,
+  CreateContactDto,
+  CreateGroupDto,
+  GroupDto,
+  UpdateGroupDto,
+} from './generated/model'
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 
-// API CreateContactDto gövdesi (id gönderilmez; server üretir/yok sayar)
-function contactBody(c: DraftContact | Contact) {
+// API CreateContactDto gövdesi (id gönderilmez; server üretir/yok sayar). Tip = sözleşme.
+function contactBody(c: DraftContact | Contact): CreateContactDto {
   return {
     ad: c.ad,
     soyad: c.soyad,
@@ -32,8 +37,8 @@ export class ApiRepository implements DataRepository {
   async load(): Promise<SnapshotData> {
     const [c, g] = await Promise.all([fetch(`${API_URL}/contacts`), fetch(`${API_URL}/groups`)])
     if (!c.ok || !g.ok) throw new Error(`API yükleme hatası (${c.status}/${g.status})`)
-    const contacts = (await c.json()) as Contact[]
-    const groups = ((await g.json()) as ApiGroup[]).map((x) => x.name)
+    const contacts = (await c.json()) as ContactDto[]
+    const groups = ((await g.json()) as GroupDto[]).map((x) => x.name)
     return { contacts, groups }
   }
 
@@ -45,7 +50,7 @@ export class ApiRepository implements DataRepository {
         body: JSON.stringify(contactBody(draft)),
       }),
     )
-    return (await res.json()) as Contact
+    return (await res.json()) as ContactDto
   }
 
   async updateContact(id: number, draft: DraftContact): Promise<Contact> {
@@ -56,7 +61,7 @@ export class ApiRepository implements DataRepository {
         body: JSON.stringify(contactBody(draft)),
       }),
     )
-    return (await res.json()) as Contact
+    return (await res.json()) as ContactDto
   }
 
   async deleteContact(id: number): Promise<void> {
@@ -72,7 +77,7 @@ export class ApiRepository implements DataRepository {
       await fetch(`${API_URL}/groups`, {
         method: 'POST',
         headers: JSON_HEADERS,
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name } satisfies CreateGroupDto),
       }),
     )
   }
@@ -83,7 +88,7 @@ export class ApiRepository implements DataRepository {
       await fetch(`${API_URL}/groups/${id}`, {
         method: 'PUT',
         headers: JSON_HEADERS,
-        body: JSON.stringify({ name: newName }),
+        body: JSON.stringify({ name: newName } satisfies UpdateGroupDto),
       }),
     )
   }
@@ -96,7 +101,7 @@ export class ApiRepository implements DataRepository {
   // grup adı → id (web domain'i ad tutar; API id ile çalışır)
   private async groupId(name: string): Promise<number> {
     const res = await ensureOk(await fetch(`${API_URL}/groups`))
-    const groups = (await res.json()) as ApiGroup[]
+    const groups = (await res.json()) as GroupDto[]
     const g = groups.find((x) => x.name === name)
     if (!g) throw new Error(`Grup bulunamadı: ${name}`)
     return g.id

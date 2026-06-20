@@ -9,7 +9,13 @@ import {
   Post,
   Put,
 } from '@nestjs/common'
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger'
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger'
 import { ContactsService } from './contacts.service'
 import { ContactDto } from './dto/contact.dto'
 import { CreateContactDto, UpdateContactDto } from './dto/create-contact.dto'
@@ -20,18 +26,21 @@ export class ContactsController {
   constructor(private readonly service: ContactsService) {}
 
   @Get()
+  @ApiOperation({ operationId: 'listContacts' })
   @ApiOkResponse({ type: [ContactDto] })
   findAll(): Promise<ContactDto[]> {
     return this.service.findAll()
   }
 
   @Post()
+  @ApiOperation({ operationId: 'createContact' })
   @ApiCreatedResponse({ type: ContactDto })
   create(@Body() dto: CreateContactDto): Promise<ContactDto> {
     return this.service.create(dto)
   }
 
   @Put(':id')
+  @ApiOperation({ operationId: 'updateContact' })
   @ApiOkResponse({ type: ContactDto })
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -42,6 +51,7 @@ export class ContactsController {
 
   @Delete(':id')
   @HttpCode(204)
+  @ApiOperation({ operationId: 'deleteContact' })
   @ApiNoContentResponse()
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.service.remove(id)
