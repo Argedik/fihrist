@@ -2,45 +2,45 @@
   "schema": "divan-progress/1",
   "updated": "2026-06-20",
   "title": "fihrist — Yol Haritası",
-  "pct": 10,
-  "current": { "phase": "FAZ 0 — Plan & Scaffold", "item": "Monorepo iskeleti (pnpm workspace)" },
+  "pct": 45,
+  "current": { "phase": "FAZ 1 — Contracts & Domain", "item": "packages/contracts: OpenAPI spec" },
   "phases": [
     {
       "no": 0,
       "title": "FAZ 0 — Plan & Scaffold",
-      "pct": 50,
-      "status": "active",
+      "pct": 100,
+      "status": "done",
       "items": [
         { "t": "Tasarım Claude Design'dan içe aktarıldı (design/fihrist.dc.html)", "done": true, "pct": 100 },
         { "t": "PLAN.md yazıldı (resume çapalı teknik plan)", "done": true, "pct": 100 },
-        { "t": "Monorepo iskeleti: kök package.json (pnpm workspace) + apps/ packages/", "done": false, "pct": 0, "current": true },
-        { "t": "Ortak araçlar: TypeScript config, lint/format (Biome/ESLint+Prettier)", "done": false, "pct": 0 }
+        { "t": "Monorepo iskeleti: kök package.json (pnpm workspace) + apps/ packages/", "done": true, "pct": 100 },
+        { "t": "Ortak araçlar: TypeScript config + lint/format (Biome)", "done": true, "pct": 100 }
       ]
     },
     {
       "no": 1,
       "title": "FAZ 1 — Contracts & Domain",
-      "pct": 0,
-      "status": "todo",
+      "pct": 33,
+      "status": "active",
       "items": [
-        { "t": "packages/contracts: OpenAPI spec (endpoint'ler + şemalar)", "done": false, "pct": 0 },
-        { "t": "Domain entity'leri (Contact/Phone/Group) + TR sıralama/doğrulama", "done": false, "pct": 0 },
+        { "t": "packages/contracts: OpenAPI spec (endpoint'ler + şemalar)", "done": false, "pct": 0, "current": true },
+        { "t": "Domain entity'leri (Contact/Phone/Group) + TR sıralama/doğrulama — referans apps/web/src/domain'de", "done": true, "pct": 100 },
         { "t": "Client üretim pipeline'ı (orval / openapi-gen) komutları", "done": false, "pct": 0 }
       ]
     },
     {
       "no": 2,
-      "title": "FAZ 2 — apps/web (TanStack + Tailwind)",
-      "pct": 0,
-      "status": "todo",
+      "title": "FAZ 2 — apps/web (TanStack Router + Vite + Tailwind v4)",
+      "pct": 100,
+      "status": "done",
       "items": [
-        { "t": "Scaffold + Tailwind + 3 font (Playfair/EB Garamond/Caveat)", "done": false, "pct": 0 },
-        { "t": "Tema sistemi: CSS değişkenleri + gündüz/gece + kapak enum'u", "done": false, "pct": 0 },
-        { "t": "Düzen: desk/book/pages + responsive 820px", "done": false, "pct": 0 },
-        { "t": "Domain/application/infra (LocalRepository + seed, ApiRepository flag kapalı)", "done": false, "pct": 0 },
-        { "t": "Letter/Search/Groups modları + thumb index", "done": false, "pct": 0 },
-        { "t": "5 overlay + davranışlar + animasyonlar", "done": false, "pct": 0 },
-        { "t": "Kabul kriterleri (web) ✅", "done": false, "pct": 0 }
+        { "t": "Scaffold + Tailwind v4 + 3 font (Playfair/EB Garamond/Caveat self-host)", "done": true, "pct": 100 },
+        { "t": "Tema sistemi: CSS değişkenleri + gündüz/gece + kapak enum'u", "done": true, "pct": 100 },
+        { "t": "Düzen: desk/book/pages + responsive 820px", "done": true, "pct": 100 },
+        { "t": "Domain/application/infra (LocalRepository + 27 seed, ApiRepository flag kapalı)", "done": true, "pct": 100 },
+        { "t": "Letter/Search/Groups modları + thumb index", "done": true, "pct": 100 },
+        { "t": "5 overlay + davranışlar + animasyonlar", "done": true, "pct": 100 },
+        { "t": "Kabul kriterleri (web) ✅ — Playwright 13/13 davranış", "done": true, "pct": 100 }
       ]
     },
     {
@@ -62,8 +62,7 @@
       "items": [
         { "t": "Ön-koşul: gh repo create + install.sh + registry repo/harnessSha", "done": false, "pct": 0 },
         { "t": "Scaffold + Clean Arch + local DB repo (v1)", "done": false, "pct": 0 },
-        { "t": "Tasarımın Flutter portu (tema/responsive/TR sıralama/modlar/overlay)", "done": false, "pct": 0 },
-        { "t": "Kabul kriterleri (mobil) ✅", "done": false, "pct": 0 }
+        { "t": "Tasarımın Flutter portu (tema/responsive/TR sıralama/modlar/overlay)", "done": false, "pct": 0 }
       ]
     },
     {

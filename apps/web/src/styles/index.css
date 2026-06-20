@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* reset — @layer base (Tailwind v4 preflight ile aynı katman; utility'leri ezmez) */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #15100a;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    min-height: 100vh;
+  }
+}
+
+/* scrollbar gizle — design satır 19-20 */
+.fih-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.fih-scroll {
+  scrollbar-width: none;
+}
+
+/* placeholder — design satır 24 */
+::placeholder {
+  color: var(--inkSoft);
+  opacity: 0.6;
+}
+
+/* animasyonlar — design satır 21-23 */
+@keyframes fih-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) rotate(-1.2deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(-1.2deg) scale(1);
+  }
+}
+@keyframes fih-slip {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes fih-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

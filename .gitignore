@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+*.local
+.DS_Store
+
+# vite / build
+.vite/
+*.tsbuildinfo
+
+# playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# env
+.env
+.env.*
+!.env.example
+
+# editor
+.idea/
+.vscode/*
+!.vscode/extensions.json
