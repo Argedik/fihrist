@@ -2,7 +2,7 @@
 // + ResizeObserver (820px) + actions + memoized vals. Yan etkiler burada (reducer saf kalır).
 
 import { useEffect, useMemo, useReducer, useRef } from 'react'
-import { COVER } from '../../config'
+import { COVER, REPO_MODE } from '../../config'
 import { validateDraft } from '../../domain/contacts'
 import { createRepository } from '../../infrastructure/repository-factory'
 import { initialState, reducer, type State, type UndoIntent } from './reducer'
@@ -75,9 +75,10 @@ export function useFihrist(): FihristStore {
     }
   }, [])
 
-  // veri değişince kalıcılaştır — yalnız HYDRATE sonrası (boş başlangıç durumu yazılmaz; StrictMode güvenli)
+  // veri değişince kalıcılaştır — yalnız HYDRATE sonrası (boş başlangıç yazılmaz; StrictMode güvenli).
+  // api-modu FAZ 3'te salt-okunur: persist atlanır (yazma-swap FAZ 5). local-modu eskisi gibi.
   useEffect(() => {
-    if (!hydrated.current) return
+    if (!hydrated.current || REPO_MODE === 'api') return
     void repo.persist({ contacts: state.contacts, groups: state.groups })
   }, [state.contacts, state.groups])
 

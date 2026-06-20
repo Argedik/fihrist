@@ -1,0 +1,8 @@
+{
+  "capabilities": {
+    "web": { "modules": ["apps/web"], "status": "active" },
+    "api": { "modules": ["apps/api"], "status": "active" },
+    "contracts": { "modules": ["packages/contracts"], "status": "active" }
+  },
+  "docs": "PLAN.md"
+}

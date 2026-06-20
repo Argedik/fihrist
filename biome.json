@@ -3,7 +3,16 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/node_modules", "!**/dist", "!design", "!local_docs", "!**/*.html"]
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/drizzle",
+      "!**/openapi.json",
+      "!design",
+      "!local_docs",
+      "!**/*.html"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -25,6 +34,17 @@
     }
   },
   "javascript": {
+    "parser": { "unsafeParameterDecoratorsEnabled": true },
     "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/api/**"],
+      "linter": {
+        "rules": {
+          "style": { "useImportType": "off" }
+        }
+      }
+    }
+  ]
 }

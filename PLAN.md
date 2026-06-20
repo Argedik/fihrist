@@ -6,11 +6,12 @@
 
 ## ▶ DURUM & SONRAKİ ADIM  _(resume çapası — her oturum BURAYI önce oku)_
 
-- **Mevcut faz:** `FAZ 2 — apps/web` ✅ BİTTİ (+ FAZ 0 iskelet/tooling ✅, FAZ 1 domain referansı apps/web içinde ✅). Stack D5'ten saptı → Vite+React+TS+Tailwind v4+TanStack Router (SPA); gerekçe README/plan.
+- **Mevcut faz:** `FAZ 3 — apps/api` ✅ BİTTİ (+ FAZ 0 ✅, FAZ 1 domain+contracts ✅, FAZ 2 apps/web ✅). API: NestJS + Drizzle + Docker PG (pg driver → Neon-ready). Web api-modu okuma-yolu bağlı; **yazma-swap FAZ 5'te** (sunucu serial-id'leri snapshot port'unu bozar).
 - **Son güncelleme:** 2026-06-20
-- **Sıradaki tek eylem:** `FAZ 1 — packages/contracts` (OpenAPI spec + orval/openapi-gen pipeline) **veya** `FAZ 3 — apps/api` (NestJS+Drizzle+Neon). Domain zaten apps/web'de referans olarak var; contracts ile paylaşıma çıkarılacak.
-- **Bloke eden:** yok. (Faz 4 öncesi git/repo ön-koşulu kısmen tamam: repo+remote var; install.sh + registry repo/harnessSha kaldı — bkz. §7 FAZ 4 notu.)
-- **apps/web doğrulama:** `pnpm --filter web dev` (localhost:5173) · `pnpm --filter web build` temiz · `pnpm --filter web test:e2e` = 13/13 geçti (§9 davranış). Görsel birebir: §6 + kullanıcı yargısı (orijinal render edilemez — support.js yok).
+- **Sıradaki tek eylem:** `FAZ 4 — apps/mobile` (Flutter; ön-koşul: install.sh + registry) **veya** `FAZ 5 — REPO_MODE write-swap` (web api-modu yazma: granüler port + server-id uzlaştırma). openapi.json hazır → orval/Flutter client üretimi (FAZ 1 kalan) buna bağlanır.
+- **Bloke eden:** yok. (Neon prod = deploy-zamanı DATABASE_URL; dev Docker PG ile tam çalışıyor.)
+- **apps/web doğrulama:** `pnpm --filter web dev` · `build` temiz · `test:e2e` = 14/14 (§9). Görsel birebir: §6 + kullanıcı (support.js yok).
+- **apps/api doğrulama:** `pnpm --filter api db:up && db:migrate && db:seed && start` (API :3100, docs /api-docs; Docker PG :5433) · `build` temiz · `test:e2e` = 11/11 (contacts+groups CRUD, rename-propagasyon, delete-koruma) · `openapi` → packages/contracts/openapi.json (8 endpoint). Web api-modu: `VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev` → 27 kişi API'den render (CORS+şekil ✓).
 
 **Nasıl devam edilir (yeni oturum için):**
 1. Bu bloğu + §2 Kararlar Günlüğü'nü oku (kapsam ve kalıcılık kararları orada — yeniden sorma).
@@ -211,9 +212,9 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 - [x] Ortak araçlar: TypeScript config (`tsconfig.base.json` strict), lint/format (**Biome** seçildi)
 
 ### FAZ 1 — Contracts & Domain (paylaşılan sözleşme)
-- [ ] `packages/contracts`: OpenAPI spec (§5 endpoint'ler + şemalar) — _ertelendi (API turu)_
+- [x] `packages/contracts`: OpenAPI spec (§5 endpoint'ler + şemalar) — **code-first** apps/api'den üretildi (`openapi.json`, 8 endpoint + 8 şema)
 - [x] Domain entity'leri (`Contact`/`Phone`/`Group`) + TR sıralama/doğrulama kuralları (§4, §6.5) — referans implementasyon **apps/web/src/domain'de** yapıldı (contracts ile paylaşıma çıkarılacak)
-- [ ] Client üretimi pipeline'ı (orval / openapi-gen) — komutlar tanımlı — _ertelendi (API turu)_
+- [ ] Client üretimi pipeline'ı (orval / openapi-gen) — komutlar tanımlı — _ertelendi (orval web / openapi-gen Flutter; openapi.json hazır)_
 
 ### FAZ 2 — apps/web (TanStack Router + Vite + Tailwind v4 · D5'ten sapma) · **birebir tasarım** ✅
 - [x] Scaffold + Tailwind v4 + 3 font (Playfair/EB Garamond/Caveat — @fontsource self-host)
@@ -224,10 +225,10 @@ Gündüz/Gece + 4 kapak rengi kombinasyonu. **Tam token tablosu `theme()` metodu
 - [x] 5 overlay (§6.9) + davranışlar (§6.10) + animasyonlar (§6.11)
 - [x] §9 kabul kriterleri ✅ (Playwright 13/13 davranış; görsel §6 + kullanıcı)
 
-### FAZ 3 — apps/api (NestJS + Drizzle + Neon)
-- [ ] Scaffold + Drizzle şema (§5) + Neon bağlantısı
-- [ ] Contracts'ı uygulayan controller/service'ler (Clean Arch)
-- [ ] Çalışır + seed; web `ApiContactRepository` ile uçtan-uca test (flag açık senaryosu)
+### FAZ 3 — apps/api (NestJS + Drizzle + Postgres/Neon) ✅
+- [x] Scaffold + Drizzle şema (§5: contacts/phones/groups/contact_groups m:n) + **Docker PG** (pg driver, tek DATABASE_URL → Neon-ready; A3 migrasyonlar)
+- [x] Contracts'ı uygulayan controller/service/repository (Clean Arch) + mapper (grup adı↔id) + `openapi.json`
+- [x] Çalışır + seed (27); **HTTP e2e 11/11** (CRUD + rename-propagasyon + delete-koruma); web api-modu **okuma-yolu** smoke ✅ — _yazma-swap (flag açık tam senaryo) → FAZ 5 (sunucu serial-id'leri snapshot port'unu bozar)_
 
 ### FAZ 4 — apps/mobile (Flutter) · **birebir tasarım**
 > **Ön-koşul (Faz 4 öncesi, Divan kuralı):** `gh repo create fihrist` + `git init` + `install.sh --repo ~/Masaüstü/amel-tech/fihrist` + registry'de repo/harnessSha güncelle. (`project_fihrist_intake_state`)
