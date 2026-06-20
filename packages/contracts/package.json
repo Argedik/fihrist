@@ -1,0 +1,9 @@
+{
+  "name": "@fihrist/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "description": "OpenAPI sözleşmesi (apps/api'den code-first üretilir) + ileride üretilen client'lar (orval/openapi-gen)",
+  "files": [
+    "openapi.json"
+  ]
+}

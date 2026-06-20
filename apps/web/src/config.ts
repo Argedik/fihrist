@@ -19,3 +19,6 @@ function resolveCover(): Cover {
 export const COVER: Cover = resolveCover()
 
 export const REPO_MODE: RepoMode = import.meta.env.VITE_REPO_MODE === 'api' ? 'api' : 'local'
+
+// apps/api adresi (REPO_MODE=api). Dev varsayılanı 3100 (3000 tezgah tarafından dolu).
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3100'

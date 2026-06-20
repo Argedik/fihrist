@@ -2,11 +2,12 @@
 
 Divan otonom geliştirme sistemi tarafından yönetilen proje (oluşturuldu: 2026-06-16).
 
-- **apps/api** — NestJS + Drizzle + Neon (Clean Arch) · _planlandı (FAZ 3)_
+- **apps/api** — NestJS + Drizzle + Postgres (Clean Arch) · ✅ v1 çalışır
+  - `pg` sürücüsü + tek `DATABASE_URL` → **Docker PG (dev) / Neon (prod)**; Neon-özel driver yok (PLAN.md A1).
 - **apps/web** — TanStack Router + Vite + React + TS + Tailwind v4 (SPA, Clean Arch) · ✅ v1 çalışır
   - D5 "TanStack Start" tan saptı: app local-first/localStorage/tek-ekran → SSR çelişir; SPA alt kümesi seçildi (bkz. PLAN.md K1).
 - **apps/mobile** — Flutter (Clean Arch) · _planlandı (FAZ 4)_
-- **packages/contracts** — OpenAPI + üretilen client'lar (contract-first) · _planlandı (FAZ 1)_
+- **packages/contracts** — `openapi.json` (apps/api'den code-first) + üretilen client'lar · ✅ spec hazır (orval/Flutter FAZ 1 kalan)
 - **local_docs/** — task takibi (K5)
 
 Auth: **no** · Mimari: Clean Architecture (K4).
@@ -17,8 +18,29 @@ Auth: **no** · Mimari: Clean Architecture (K4).
 pnpm install
 pnpm --filter web dev        # http://localhost:5173 (local-first; 27 kişi seed)
 pnpm --filter web build      # tsc + vite
-pnpm --filter web test:e2e   # Playwright davranış testleri (13)
+pnpm --filter web test:e2e   # Playwright davranış testleri (14)
 pnpm lint                    # Biome
 ```
 
 v1 local-first: veri tarayıcıda localStorage'da. Backend kapalı çalışır (`REPO_MODE=local`). Kapak: `?cover=Bordo|Lacivert|Yosun` (varsayılan Cognac).
+
+## apps/api çalıştırma
+
+```bash
+pnpm --filter api db:up        # Docker Postgres 16 (host :5433)
+pnpm --filter api db:migrate   # drizzle migrasyonları
+pnpm --filter api db:seed      # 27 kişi + 3 grup
+pnpm --filter api start        # API http://localhost:3100 (Swagger: /api-docs)
+pnpm --filter api test:e2e     # HTTP e2e (11, Docker PG'ye karşı)
+pnpm --filter api openapi      # packages/contracts/openapi.json üret
+```
+
+`.env` (örnek `.env.example`): `DATABASE_URL` (Docker `:5433` / prod Neon **pooled**), `PORT=3100`, `CORS_ORIGIN`.
+
+### Web'i API'ye bağlama (okuma-yolu, FAZ 3)
+
+```bash
+VITE_REPO_MODE=api VITE_API_URL=http://localhost:3100 pnpm --filter web dev
+```
+
+api-modu FAZ 3'te **salt-okunur** (web API'den yükler). Yazma-swap → FAZ 5.
