@@ -2,11 +2,8 @@
   "schema": "divan-progress/1",
   "updated": "2026-06-20",
   "title": "fihrist — Yol Haritası",
-  "pct": 93,
-  "current": {
-    "phase": "FAZ 1 — Contracts & Domain",
-    "item": "Client üretim pipeline'ı (orval / openapi-gen)"
-  },
+  "pct": 100,
+  "current": { "phase": "Tamamlandı", "item": "v0.1.1 — web + api + contracts (orval client) tam" },
   "phases": [
     {
       "no": 0,
@@ -31,11 +28,11 @@
     {
       "no": 1,
       "title": "FAZ 1 — Contracts & Domain",
-      "pct": 67,
-      "status": "active",
+      "pct": 100,
+      "status": "done",
       "items": [
         {
-          "t": "packages/contracts: OpenAPI spec — apps/api'den code-first üretildi (openapi.json)",
+          "t": "packages/contracts: OpenAPI spec — apps/api'den code-first (openapi.json, temiz operationId'ler)",
           "done": true,
           "pct": 100
         },
@@ -45,10 +42,9 @@
           "pct": 100
         },
         {
-          "t": "Client üretim pipeline'ı (orval / openapi-gen) — openapi.json hazır",
-          "done": false,
-          "pct": 0,
-          "current": true
+          "t": "Client üretim pipeline'ı: orval (web fetch client + model'ler); ApiRepository üretilen tiplerle (drift-tespiti)",
+          "done": true,
+          "pct": 100
         }
       ]
     },
@@ -119,7 +115,7 @@
           "pct": 100
         },
         {
-          "t": "README + sürüm (v0.1.0). NOT: mobil (FAZ 4) iptal — kullanıcı kararı 2026-06-20",
+          "t": "README + sürüm (v0.1.x). NOT: mobil (FAZ 4) iptal — kullanıcı kararı 2026-06-20",
           "done": true,
           "pct": 100
         }

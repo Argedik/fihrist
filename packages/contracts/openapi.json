@@ -3,7 +3,7 @@
   "paths": {
     "/contacts": {
       "get": {
-        "operationId": "ContactsController_findAll",
+        "operationId": "listContacts",
         "parameters": [],
         "responses": {
           "200": {
@@ -20,12 +20,13 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "contacts"
         ]
       },
       "post": {
-        "operationId": "ContactsController_create",
+        "operationId": "createContact",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -49,6 +50,7 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "contacts"
         ]
@@ -56,7 +58,7 @@
     },
     "/contacts/{id}": {
       "put": {
-        "operationId": "ContactsController_update",
+        "operationId": "updateContact",
         "parameters": [
           {
             "name": "id",
@@ -89,12 +91,13 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "contacts"
         ]
       },
       "delete": {
-        "operationId": "ContactsController_remove",
+        "operationId": "deleteContact",
         "parameters": [
           {
             "name": "id",
@@ -110,6 +113,7 @@
             "description": ""
           }
         },
+        "summary": "",
         "tags": [
           "contacts"
         ]
@@ -117,7 +121,7 @@
     },
     "/groups": {
       "get": {
-        "operationId": "GroupsController_findAll",
+        "operationId": "listGroups",
         "parameters": [],
         "responses": {
           "200": {
@@ -134,12 +138,13 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "groups"
         ]
       },
       "post": {
-        "operationId": "GroupsController_create",
+        "operationId": "createGroup",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -163,6 +168,7 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "groups"
         ]
@@ -170,7 +176,7 @@
     },
     "/groups/{id}": {
       "put": {
-        "operationId": "GroupsController_rename",
+        "operationId": "renameGroup",
         "parameters": [
           {
             "name": "id",
@@ -203,12 +209,13 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "groups"
         ]
       },
       "delete": {
-        "operationId": "GroupsController_remove",
+        "operationId": "deleteGroup",
         "parameters": [
           {
             "name": "id",
@@ -224,6 +231,7 @@
             "description": ""
           }
         },
+        "summary": "",
         "tags": [
           "groups"
         ]

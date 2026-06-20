@@ -6,7 +6,7 @@ Divan otonom geliştirme sistemi tarafından yönetilen proje (oluşturuldu: 202
   - `pg` sürücüsü + tek `DATABASE_URL` → **Docker PG (dev) / Neon (prod)**; Neon-özel driver yok (PLAN.md A1).
 - **apps/web** — TanStack Router + Vite + React + TS + Tailwind v4 (SPA, Clean Arch) · ✅ v1 çalışır
   - D5 "TanStack Start" tan saptı: app local-first/localStorage/tek-ekran → SSR çelişir; SPA alt kümesi seçildi (bkz. PLAN.md K1).
-- **packages/contracts** — `openapi.json` (apps/api'den code-first) + üretilen client'lar · ✅ spec hazır (orval FAZ 1 kalan)
+- **packages/contracts** — `openapi.json` (apps/api'den code-first); web client'ı **orval** ile bundan üretilir · ✅ tam
 - **local_docs/** — task takibi (K5)
 
 Auth: **no** · Mimari: Clean Architecture (K4).
@@ -18,8 +18,11 @@ pnpm install
 pnpm --filter web dev        # http://localhost:5173 (local-first; 27 kişi seed)
 pnpm --filter web build      # tsc + vite
 pnpm --filter web test:e2e   # Playwright davranış testleri (14)
+pnpm --filter web gen:api    # orval: openapi.json → generated/ (client + tipler)
 pnpm lint                    # Biome
 ```
+
+> Sözleşme değişince: `pnpm --filter api openapi` (openapi.json yenile) → `pnpm --filter web gen:api` (client/tip yenile) → tip uyumsuzluğu `ApiRepository`'de derleme hatası verir (drift-tespiti). `generated/` git-tracked; ELLE düzenlenmez.
 
 v1 local-first: veri tarayıcıda localStorage'da. Backend kapalı çalışır (`REPO_MODE=local`). Kapak: `?cover=Bordo|Lacivert|Yosun` (varsayılan Cognac).
 
