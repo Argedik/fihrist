@@ -2,10 +2,12 @@
 // Tipler orval-üretilen MODEL'lerden (contract-first drift-tespiti): API sözleşmesi değişip
 // `pnpm --filter web gen:api` çalışınca tip uyumsuzluğu BURADA derleme hatası verir.
 // (Üretilen client FONKSİYONLARI değil; repository port-adapter olarak fetch'i + grup ad→id'yi kendi orkestre eder.)
+// HEADERS her isteğe paylaşılan-secret (x-api-key) ekler (deploy kapısı; local'de boş).
 
 import type { DataRepository, SnapshotData } from '../application/ports'
 import { API_URL } from '../config'
 import type { Contact, DraftContact } from '../domain/types'
+import { apiKeyHeader } from './api-fetch'
 import type {
   ContactDto,
   CreateContactDto,
@@ -14,7 +16,7 @@ import type {
   UpdateGroupDto,
 } from './generated/model'
 
-const JSON_HEADERS = { 'content-type': 'application/json' }
+const HEADERS = { 'content-type': 'application/json', ...apiKeyHeader() }
 
 // API CreateContactDto gövdesi (id gönderilmez; server üretir/yok sayar). Tip = sözleşme.
 function contactBody(c: DraftContact | Contact): CreateContactDto {
@@ -35,7 +37,10 @@ async function ensureOk(res: Response): Promise<Response> {
 
 export class ApiRepository implements DataRepository {
   async load(): Promise<SnapshotData> {
-    const [c, g] = await Promise.all([fetch(`${API_URL}/contacts`), fetch(`${API_URL}/groups`)])
+    const [c, g] = await Promise.all([
+      fetch(`${API_URL}/contacts`, { headers: HEADERS }),
+      fetch(`${API_URL}/groups`, { headers: HEADERS }),
+    ])
     if (!c.ok || !g.ok) throw new Error(`API yükleme hatası (${c.status}/${g.status})`)
     const contacts = (await c.json()) as ContactDto[]
     const groups = ((await g.json()) as GroupDto[]).map((x) => x.name)
@@ -46,7 +51,7 @@ export class ApiRepository implements DataRepository {
     const res = await ensureOk(
       await fetch(`${API_URL}/contacts`, {
         method: 'POST',
-        headers: JSON_HEADERS,
+        headers: HEADERS,
         body: JSON.stringify(contactBody(draft)),
       }),
     )
@@ -57,7 +62,7 @@ export class ApiRepository implements DataRepository {
     const res = await ensureOk(
       await fetch(`${API_URL}/contacts/${id}`, {
         method: 'PUT',
-        headers: JSON_HEADERS,
+        headers: HEADERS,
         body: JSON.stringify(contactBody(draft)),
       }),
     )
@@ -65,7 +70,7 @@ export class ApiRepository implements DataRepository {
   }
 
   async deleteContact(id: number): Promise<void> {
-    await ensureOk(await fetch(`${API_URL}/contacts/${id}`, { method: 'DELETE' }))
+    await ensureOk(await fetch(`${API_URL}/contacts/${id}`, { method: 'DELETE', headers: HEADERS }))
   }
 
   async restoreContact(contact: Contact): Promise<Contact> {
@@ -76,7 +81,7 @@ export class ApiRepository implements DataRepository {
     await ensureOk(
       await fetch(`${API_URL}/groups`, {
         method: 'POST',
-        headers: JSON_HEADERS,
+        headers: HEADERS,
         body: JSON.stringify({ name } satisfies CreateGroupDto),
       }),
     )
@@ -87,7 +92,7 @@ export class ApiRepository implements DataRepository {
     await ensureOk(
       await fetch(`${API_URL}/groups/${id}`, {
         method: 'PUT',
-        headers: JSON_HEADERS,
+        headers: HEADERS,
         body: JSON.stringify({ name: newName } satisfies UpdateGroupDto),
       }),
     )
@@ -95,12 +100,12 @@ export class ApiRepository implements DataRepository {
 
   async deleteGroup(name: string): Promise<void> {
     const id = await this.groupId(name)
-    await ensureOk(await fetch(`${API_URL}/groups/${id}`, { method: 'DELETE' }))
+    await ensureOk(await fetch(`${API_URL}/groups/${id}`, { method: 'DELETE', headers: HEADERS }))
   }
 
   // grup adı → id (web domain'i ad tutar; API id ile çalışır)
   private async groupId(name: string): Promise<number> {
-    const res = await ensureOk(await fetch(`${API_URL}/groups`))
+    const res = await ensureOk(await fetch(`${API_URL}/groups`, { headers: HEADERS }))
     const groups = (await res.json()) as GroupDto[]
     const g = groups.find((x) => x.name === name)
     if (!g) throw new Error(`Grup bulunamadı: ${name}`)

@@ -49,4 +49,10 @@ api-modu **tam CRUD** (FAZ 5 write-swap): web değişiklikleri API'ye (Postgres)
 
 ---
 
-Sürüm: **v0.1.0** (web + api v1). Mobil yüzey kapsamdan çıkarıldı (2026-06-20). Sıradaki: orval/openapi-gen client (FAZ 1 kalan).
+## Deploy (prod)
+
+**Render (web+api) + Neon Postgres** — `render.yaml` Blueprint + adım-adım **[DEPLOY.md](DEPLOY.md)**. Prod'da paylaşılan-secret kapısı (`x-api-key`); migrate build'de koşar; prod boş başlar.
+
+---
+
+Sürüm: **v0.1.1** (web + api + contracts/orval). Mobil İPTAL (2026-06-20). Deploy config hazır → konsol adımları DEPLOY.md.

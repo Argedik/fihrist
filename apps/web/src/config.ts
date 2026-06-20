@@ -20,5 +20,9 @@ export const COVER: Cover = resolveCover()
 
 export const REPO_MODE: RepoMode = import.meta.env.VITE_REPO_MODE === 'api' ? 'api' : 'local'
 
-// apps/api adresi (REPO_MODE=api). Dev varsayılanı 3100 (3000 tezgah tarafından dolu).
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3100'
+// apps/api adresi (REPO_MODE=api). Dev varsayılanı 3100. Render fromService bare host verir → https:// ekle.
+const withScheme = (u: string): string => (/^https?:\/\//.test(u) ? u : `https://${u}`)
+export const API_URL: string = withScheme(import.meta.env.VITE_API_URL ?? 'http://localhost:3100')
+
+// Paylaşılan-secret (deploy kapısı). Boşsa header gönderilmez (local/dev). NOT: bundle'da görünür.
+export const API_SECRET: string = import.meta.env.VITE_API_SECRET ?? ''
